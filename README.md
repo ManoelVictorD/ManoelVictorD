@@ -73,7 +73,7 @@
     <img align="center" alt="Qwen" src="https://img.shields.io/badge/Qwen-615CED?style=for-the-badge&logo=qwen&logoColor=white">
     <img align="center" alt="NotebookLM" src="https://img.shields.io/badge/NotebookLM-4285F4?style=for-the-badge&logo=google&logoColor=white">
     <img align="center" alt="GitHub Copilot" src="https://img.shields.io/badge/GitHub%20Copilot-000000?style=for-the-badge&logo=githubcopilot&logoColor=white">
-    <img align="center" alt="Pôti" src="https://img.shields.io/badge/P%C3%B4ti-00D4B8?style=for-the-badge">
+    <img align="center" alt="Muse" src="https://img.shields.io/badge/Muse-0081FB?style=for-the-badge&logo=meta&logoColor=white">
     <br><br>
     <img align="center" alt="Kali Linux" src="https://img.shields.io/badge/Kali%20Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white">
     <img align="center" alt="Nmap" src="https://img.shields.io/badge/Nmap-000000?style=for-the-badge&logo=nmap&logoColor=white">
