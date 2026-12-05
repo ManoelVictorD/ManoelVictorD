@@ -1,12 +1,19 @@
 <div align="center">
   
-  [![Typing SVG](https://readme-typing-svg.herokuapp.com/?font=Fira+Code&weight=600&size=28&pause=1000&color=00BFBF&center=true&vCenter=true&width=900&lines=Manoel+Victor+Duarte+👋;Decision+Intelligence+|+BI+%26+Data+Analytics;Software+Engineer+|+AI+Specialist;Construindo+Ecossistemas+Preditivos;Transformando+Dados+em+Decisões+Estratégicas)](https://git.io/typing-svg)
+  [![Typing SVG](https://readme-typing-svg.herokuapp.com/?font=Fira+Code&weight=600&size=28&pause=1000&color=00BFBF&center=true&vCenter=true&width=900&lines=Manoel+Victor+Duarte+👋;Fundador+da+Armadaine;Software+Engineer+%7C+AI+Specialist;IA+Aplicada+%7C+Dados+%7C+Cloud+%7C+Cybersecurity+%7C+LGPD;Transformando+Dados+em+Decisões+Estratégicas)](https://git.io/typing-svg)
 
   <p align="center">
-    <strong>Produto & Processos | BI & Data Analytics | Inovação Tech com IA</strong> <br>
-    Especialista em Decision Intelligence focado em reduzir ruídos operacionais e gerar previsibilidade estratégica através de IA. <br>
+    <strong>Fundador da Armadaine • Software Engineer & AI Specialist</strong> <br>
+    Trabalho no ecossistema completo: IA Aplicada, Dados & BI, Engenharia de Software, Cloud (AWS) e Cybersecurity — com LGPD e Governança de IA como base. Ajudo pessoas e empresas a usar IA com segurança, sem complicar. <br>
     Minha trajetória une o rigor de ambientes regulatórios complexos à agilidade do desenvolvimento de software moderno.
   </p>
+
+  ### 🌐 Ecossistema
+
+  - **IA Aplicada & Dados** — Decision Intelligence, BI, Machine Learning e automação com IA.
+  - **Software & Cloud** — Engenharia de Software, APIs, Cloud (AWS) e DevOps.
+  - **Cybersecurity & LGPD** — Segurança da Informação, Governança de IA e Proteção de Dados.
+  - **Armadaine** — consultoria: Diagnóstico LGPD + Shadow AI · Adequação LGPD + Governança de IA Aplicada · DPO as a Service → [armadaine.online](https://armadaine.online)
 
   ### 📊 Dashboards de Performance (Live Update)
   
@@ -49,6 +56,14 @@
     <img align="center" alt="Websockets" src="https://img.shields.io/badge/Websockets-010101?style=for-the-badge&logo=socket.io&logoColor=white">
     <img align="center" alt="Microservices" src="https://img.shields.io/badge/Microservices-FF6600?style=for-the-badge&logo=architecture&logoColor=white">
     <br><br>
+    <img align="center" alt="LGPD" src="https://img.shields.io/badge/LGPD-0A1628?style=for-the-badge&logo=shield&logoColor=00D4B8">
+    <img align="center" alt="AWS" src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white">
+    <img align="center" alt="Power BI" src="https://img.shields.io/badge/Power%20BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black">
+    <img align="center" alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black">
+    <img align="center" alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white">
+    <img align="center" alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white">
+    <img align="center" alt="Linux" src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black">
+    <br><br>
     <img align="center" alt="GitHub" src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white">
     <img align="center" alt="Trello" src="https://img.shields.io/badge/Trello-0052CC?style=for-the-badge&logo=trello&logoColor=white">
     <img align="center" alt="Agile Methodology" src="https://img.shields.io/badge/Agile%20Methodologies-0052CC?style=for-the-badge&logo=jira&logoColor=white">
@@ -59,11 +74,11 @@
   ### 🚀 Portfólio de Inovação Selecionado
   
   - **Pulse360 Strategic Intelligence:** Ecossistema preditivo para governança de dados, unindo IA e BI para antecipar gargalos operacionais.
-  - **Bot de Trading LSTM:** Automação financeira baseada em Redes Neurais Recorrentes (RNN) para análise de séries temporais.
+  - **[Bot de Trading LSTM](https://github.com/ManoelVictorD/MeuBotDeTrading):** Automação financeira baseada em Redes Neurais Recorrentes (RNN) para análise de séries temporais.
   - **IA Diagnostic:** Uso de Redes Convolucionais (PyTorch) para auxílio ao diagnóstico médico por imagem.
   - **Guardião Digital:** Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas.
-  - **TalentPulse AI:** Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências.
-  - **Autor:** Obra "IA - O Futuro é Agora", focada em Prompt Engineering e UX aplicada à IA Generativa.
+  - **[TalentPulse AI](https://github.com/ManoelVictorD/TalentPulseAI):** Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências.
+  - **Autor:** Obra [IA - O Futuro é Agora](https://hotm.art/S5UQdwQR), focada em Prompt Engineering e UX aplicada à IA Generativa.
 
   ---
 
@@ -82,6 +97,12 @@
   <a href="https://www.linkedin.com/in/manoelvictorduarte/" target="_blank"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white"></a>
   <a href="mailto:victorduarterabelo@live.com" target="_blank"><img src="https://img.shields.io/badge/Outlook-0078D4?style=for-the-badge&logo=microsoft-outlook&logoColor=white"></a>
   <a href="https://wa.me/5538999616992" target="_blank"><img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
-  <a href="https://www.instagram.com/techglota/" target="_blank"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white"></a>
+  <a href="https://wa.me/5511941321467" target="_blank"><img src="https://img.shields.io/badge/WhatsApp%20Armadaine-128C7E?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
+  <a href="https://www.instagram.com/dmanoelvictor/" target="_blank"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white"></a>
+  <a href="https://armadaine.online" target="_blank"><img src="https://img.shields.io/badge/Armadaine-0A1628?style=for-the-badge&logo=shield&logoColor=00D4B8"></a>
+
+  <p>
+    📸 Instagram pessoal: <a href="https://www.instagram.com/dmanoelvictor/">@dmanoelvictor</a> • Instagram da consultoria: <a href="https://www.instagram.com/armadaine/">@armadaine</a>
+  </p>
   
 </div>
