@@ -75,6 +75,9 @@
     <img align="center" alt="GitHub Copilot" src="https://img.shields.io/badge/GitHub%20Copilot-000000?style=for-the-badge&logo=githubcopilot&logoColor=white">
     <img align="center" alt="Muse" src="https://img.shields.io/badge/Muse-0081FB?style=for-the-badge&logo=meta&logoColor=white">
     <br><br>
+    <img align="center" alt="Base44" src="https://img.shields.io/badge/Base44-000000?style=for-the-badge">
+    <img align="center" alt="Cursor" src="https://img.shields.io/badge/Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white">
+    <br><br>
     <img align="center" alt="Kali Linux" src="https://img.shields.io/badge/Kali%20Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white">
     <img align="center" alt="Nmap" src="https://img.shields.io/badge/Nmap-000000?style=for-the-badge&logo=nmap&logoColor=white">
     <img align="center" alt="Metasploit" src="https://img.shields.io/badge/Metasploit-000000?style=for-the-badge&logo=metasploit&logoColor=white">
