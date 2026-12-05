@@ -84,6 +84,16 @@
     <img align="center" alt="Pillow" src="https://img.shields.io/badge/Pillow-000000?style=for-the-badge">
     <img align="center" alt="face_recognition" src="https://img.shields.io/badge/face_recognition-000000?style=for-the-badge">
     <br><br>
+    <img align="center" alt="aiohttp" src="https://img.shields.io/badge/aiohttp-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white">
+    <img align="center" alt="python-telegram-bot" src="https://img.shields.io/badge/Telegram%20Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white">
+    <img align="center" alt="Altair" src="https://img.shields.io/badge/Altair-000000?style=for-the-badge">
+    <img align="center" alt="Statsmodels" src="https://img.shields.io/badge/Statsmodels-000000?style=for-the-badge">
+    <img align="center" alt="OpenPyXL" src="https://img.shields.io/badge/OpenPyXL-000000?style=for-the-badge">
+    <img align="center" alt="WordCloud" src="https://img.shields.io/badge/WordCloud-000000?style=for-the-badge">
+    <img align="center" alt="Jinja2" src="https://img.shields.io/badge/Jinja2-000000?style=for-the-badge&logo=jinja&logoColor=white">
+    <img align="center" alt="Flask-WTF" src="https://img.shields.io/badge/Flask--WTF-000000?style=for-the-badge&logo=flask&logoColor=white">
+    <img align="center" alt="PyJWT" src="https://img.shields.io/badge/PyJWT-000000?style=for-the-badge">
+    <br><br>
     <img align="center" alt="GitHub" src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white">
     <img align="center" alt="Trello" src="https://img.shields.io/badge/Trello-0052CC?style=for-the-badge&logo=trello&logoColor=white">
     <img align="center" alt="Agile Methodology" src="https://img.shields.io/badge/Agile%20Methodologies-0052CC?style=for-the-badge&logo=jira&logoColor=white">
