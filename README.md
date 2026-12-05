@@ -102,7 +102,7 @@
   <a href="https://armadaine.online" target="_blank"><img src="https://img.shields.io/badge/Armadaine-0A1628?style=for-the-badge&logo=shield&logoColor=00D4B8"></a>
 
   <p>
-    📸 Instagram pessoal: <a href="https://www.instagram.com/dmanoelvictor/">@dmanoelvictor</a> • Instagram da consultoria: <a href="https://www.instagram.com/armadaine/">@armadaine</a>
+    🔗 <a href="https://github.com/ManoelVictorD">GitHub</a> • <a href="https://www.linkedin.com/in/manoelvictorduarte/">LinkedIn</a> • 📸 Instagram pessoal: <a href="https://www.instagram.com/dmanoelvictor/">@dmanoelvictor</a> • Instagram da consultoria: <a href="https://www.instagram.com/armadaine/">@armadaine</a>
   </p>
   
 </div>
