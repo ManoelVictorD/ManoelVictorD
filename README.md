@@ -69,6 +69,11 @@
     <img align="center" alt="Google Gemini" src="https://img.shields.io/badge/Google%20Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white">
     <img align="center" alt="Grok" src="https://img.shields.io/badge/Grok-000000?style=for-the-badge&logo=xai&logoColor=white">
     <img align="center" alt="DeepSeek" src="https://img.shields.io/badge/DeepSeek-4D6BFE?style=for-the-badge&logo=deepseek&logoColor=white">
+    <img align="center" alt="Perplexity" src="https://img.shields.io/badge/Perplexity-20808D?style=for-the-badge&logo=perplexity&logoColor=white">
+    <img align="center" alt="Qwen" src="https://img.shields.io/badge/Qwen-615CED?style=for-the-badge&logo=qwen&logoColor=white">
+    <img align="center" alt="NotebookLM" src="https://img.shields.io/badge/NotebookLM-4285F4?style=for-the-badge&logo=google&logoColor=white">
+    <img align="center" alt="GitHub Copilot" src="https://img.shields.io/badge/GitHub%20Copilot-000000?style=for-the-badge&logo=githubcopilot&logoColor=white">
+    <img align="center" alt="Pôti" src="https://img.shields.io/badge/P%C3%B4ti-00D4B8?style=for-the-badge">
     <br><br>
     <img align="center" alt="Kali Linux" src="https://img.shields.io/badge/Kali%20Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white">
     <img align="center" alt="Nmap" src="https://img.shields.io/badge/Nmap-000000?style=for-the-badge&logo=nmap&logoColor=white">
@@ -98,6 +103,7 @@
     <br><br>
     <img align="center" alt="GitHub" src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white">
     <img align="center" alt="Trello" src="https://img.shields.io/badge/Trello-0052CC?style=for-the-badge&logo=trello&logoColor=white">
+    <img align="center" alt="Microsoft Teams" src="https://img.shields.io/badge/Microsoft%20Teams-6264A7?style=for-the-badge&logo=microsoftteams&logoColor=white">
     <img align="center" alt="Agile Methodology" src="https://img.shields.io/badge/Agile%20Methodologies-0052CC?style=for-the-badge&logo=jira&logoColor=white">
   </div>
 
