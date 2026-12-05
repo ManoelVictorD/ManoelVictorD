@@ -19,13 +19,13 @@
   
   <a href="https://github.com/ManoelVictorD">
     <img height="180em" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=ManoelVictorD&theme=dracula"/>
-    <img height="180em" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=ManoelVictorD&theme=dracula"/>
+    <img height="180em" src="https://raw.githubusercontent.com/ManoelVictorD/ManoelVictorD/main/top-languages.svg"/>
   </a>
 
   ---
 
   ## 🛠️ Core Stack 
-  * Mapeamento técnico baseado em projetos de larga escala, ecossistemas de dados e gestão ágil *
+  * Stack do dia a dia: IA Aplicada, Dados, Cloud, Cybersecurity e Engenharia de Software *
 
   <div style="display: inline_block; margin-top: 10px;">
         <img align="center" alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
@@ -111,12 +111,12 @@
 
   ### 🚀 Portfólio de Inovação Selecionado
   
-  - **Pulse360 Strategic Intelligence:** Ecossistema preditivo para governança de dados, unindo IA e BI para antecipar gargalos operacionais.
+  - **[Pulse360 Strategic Intelligence](https://www.linkedin.com/in/manoelvictorduarte/):** Ecossistema preditivo para governança de dados, unindo IA e BI para antecipar gargalos operacionais.
   - **[Bot de Trading LSTM](https://github.com/ManoelVictorD/MeuBotDeTrading):** Automação financeira baseada em Redes Neurais Recorrentes (RNN) para análise de séries temporais.
-  - **IA Diagnostic:** Uso de Redes Convolucionais (PyTorch) para auxílio ao diagnóstico médico por imagem.
-  - **Guardião Digital:** Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas.
+  - **[IA Diagnostic](https://www.linkedin.com/in/manoelvictorduarte/):** Uso de Redes Convolucionais (PyTorch) para auxílio ao diagnóstico médico por imagem.
+  - **[Guardião Digital](https://www.linkedin.com/in/manoelvictorduarte/):** Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas.
   - **[TalentPulse AI](https://github.com/ManoelVictorD/TalentPulseAI):** Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências.
-  - **Autor:** Obra [IA - O Futuro é Agora](https://hotm.art/S5UQdwQR), focada em Prompt Engineering e UX aplicada à IA Generativa.
+  - **[IA - O Futuro é Agora](https://hotm.art/S5UQdwQR):** Livro sobre Prompt Engineering e UX aplicada à IA Generativa.
 
   ---
 
