@@ -72,3 +72,20 @@ O que este repositório **não é** (fora de escopo para reportes aqui):
   podendo pushar direto no `main` — uma exigência de PR quebraria essa
   automação. O fluxo de push via API segue funcionando — verificado por
   push após a ativação.
+
+## Resposta a incidente
+
+Se uma vulnerabilidade ou incidente for encontrado neste repositório:
+
+1. **Quem age:** Manoel Victor Duarte (mantenedor) — ou quem ele designar.
+2. **Conter:** revogar o segredo/credencial afetado imediatamente (se houver);
+   reverter o commit problemático; se o README ou o SVG gerado estiver
+   afetado, corrigir na `main` (o perfil atualiza no push).
+3. **Prazo:** vulnerabilidade confirmada de severidade alta/crítica — correção
+   em até **24h**; confirmação de recebimento do reporte em até **72h**
+   (ver "Reporting a Vulnerability" acima).
+4. **Comunicar:** avisar quem reportou pelo canal do reporte.
+5. **Registrar:** post-mortem curto no CHANGELOG.md do repositório (o que
+   aconteceu, causa, correção, como evitar de novo). O perfil não tem
+   CHANGELOG próprio — o registro fica no commit de correção e, quando
+   houver, no CHANGELOG do repositório afetado.

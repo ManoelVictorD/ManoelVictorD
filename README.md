@@ -171,3 +171,12 @@
   </p>
   
 </div>
+
+---
+
+### 📋 Próximos passos
+
+- Avaliar e mesclar os PRs abertos do Dependabot (atualizações das Actions
+  dos workflows — `checkout`, `setup-python`, `ghaction-github-pages`).
+- Manter o Scorecard acompanhado (workflow `scorecard.yml`, roda em push
+  e semanalmente; a pontuação está no code scanning do repositório).

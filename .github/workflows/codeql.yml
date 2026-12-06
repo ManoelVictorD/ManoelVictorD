@@ -37,3 +37,19 @@ jobs:
           build-mode: none
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+
+  gitleaks:
+    name: Varredura de segredos (gitleaks)
+    # Baseline A1 (2026-12-06, pente fino final): o perfil não tinha
+    # gitleaks no CI — só CodeQL. Varre o histórico completo a cada
+    # push/PR e falha se encontrar qualquer segredo.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
