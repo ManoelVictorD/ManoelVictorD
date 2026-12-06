@@ -8,6 +8,10 @@
     Minha trajetória une o rigor de ambientes regulatórios complexos à agilidade do desenvolvimento de software moderno.
   </p>
 
+  <p align="center">
+    <img src="https://komarev.com/ghpvc/?username=ManoelVictorD&label=Visitas+ao+perfil&color=00D4B8&style=for-the-badge" alt="Visitas ao perfil" />
+  </p>
+
   ### 🌐 Ecossistema
 
   - **IA Aplicada & Dados** — Decision Intelligence, BI, Machine Learning e automação com IA.
