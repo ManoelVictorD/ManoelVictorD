@@ -21,13 +21,13 @@ END = "<!-- PORTFOLIO:END -->"
 CURATED = [
     ("Pulse360 Strategic Intelligence", "https://www.linkedin.com/in/manoelvictorduarte/",
      "Ecossistema preditivo para governança de dados, unindo IA e BI para antecipar gargalos operacionais."),
-    ("Bot de Trading LSTM", "https://github.com/ManoelVictorD/MeuBotDeTrading",
+    ("Bot de Trading LSTM", "https://github.com/ManoelVictorD/meu-bot-de-trading",
      "Automação financeira baseada em Redes Neurais Recorrentes (RNN) para análise de séries temporais."),
     ("IA Diagnostic", "https://www.linkedin.com/in/manoelvictorduarte/",
      "Uso de Redes Convolucionais (PyTorch) para auxílio ao diagnóstico médico por imagem."),
     ("Guardião Digital", "https://www.linkedin.com/in/manoelvictorduarte/",
      "Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas."),
-    ("TalentPulse AI", "https://github.com/ManoelVictorD/TalentPulseAI",
+    ("TalentPulse AI", "https://github.com/ManoelVictorD/talent-pulse-ai",
      "Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências."),
     ("IA - O Futuro é Agora", "https://hotm.art/S5UQdwQR",
      "Livro sobre Prompt Engineering e UX aplicada à IA Generativa."),
@@ -36,7 +36,7 @@ CURATED = [
 # Repositórios que não são projetos a listar (o próprio repositório do perfil).
 EXCLUDE = {"ManoelVictorD"}
 # Repositórios já cobertos pela lista curada (não duplicar).
-CURATED_REPOS = {"MeuBotDeTrading", "TalentPulseAI"}
+CURATED_REPOS = {"meu-bot-de-trading", "talent-pulse-ai"}
 # Descrição de reserva para repositórios que ainda não têm descrição no GitHub
 # (a descrição da API, quando existir, sempre tem precedência).
 FALLBACK_DESC = {

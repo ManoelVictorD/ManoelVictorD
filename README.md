@@ -119,10 +119,10 @@
 | Projeto | Descrição |
 |---|---|
 | [Pulse360 Strategic Intelligence](https://www.linkedin.com/in/manoelvictorduarte/) | Ecossistema preditivo para governança de dados, unindo IA e BI para antecipar gargalos operacionais. |
-| [Bot de Trading LSTM](https://github.com/ManoelVictorD/MeuBotDeTrading) | Automação financeira baseada em Redes Neurais Recorrentes (RNN) para análise de séries temporais. |
+| [Bot de Trading LSTM](https://github.com/ManoelVictorD/meu-bot-de-trading) | Automação financeira baseada em Redes Neurais Recorrentes (RNN) para análise de séries temporais. |
 | [IA Diagnostic](https://www.linkedin.com/in/manoelvictorduarte/) | Uso de Redes Convolucionais (PyTorch) para auxílio ao diagnóstico médico por imagem. |
 | [Guardião Digital](https://www.linkedin.com/in/manoelvictorduarte/) | Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas. |
-| [TalentPulse AI](https://github.com/ManoelVictorD/TalentPulseAI) | Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências. |
+| [TalentPulse AI](https://github.com/ManoelVictorD/talent-pulse-ai) | Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências. |
 | [IA - O Futuro é Agora](https://hotm.art/S5UQdwQR) | Livro sobre Prompt Engineering e UX aplicada à IA Generativa. |
 | [Sistema Reconhecimento Facial](https://github.com/ManoelVictorD/sistema-reconhecimento-facial) | Sistema de reconhecimento facial com Flask e face_recognition |
 | [Site Lafaiat](https://github.com/ManoelVictorD/site-lafaiat) | Site institucional da L'Afaiat — confecção private label, Jundiaí-SP. |
