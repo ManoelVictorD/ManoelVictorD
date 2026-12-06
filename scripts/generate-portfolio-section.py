@@ -50,14 +50,28 @@ def prettify(name):
 
 
 def fetch_repos():
-    url = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=public"
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
-                                              "User-Agent": "portfolio-section-generator"})
-    token = os.environ.get("GITHUB_TOKEN")
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
+    # Paginação: a API devolve no máximo 100 itens por página. Percorre
+    # todas as páginas (page=1, 2, ...) até uma página trazer menos de
+    # 100 itens — assim nenhum repositório público fica de fora da
+    # tabela, mesmo com centenas de projetos. Teto de segurança: 50
+    # páginas (5.000 repos).
+    repos = []
+    page = 1
+    while page <= 50:
+        url = (f"https://api.github.com/users/{USERNAME}/repos"
+               f"?per_page=100&type=public&page={page}")
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
+                                                  "User-Agent": "portfolio-section-generator"})
+        token = os.environ.get("GITHUB_TOKEN")
+        if token:
+            req.add_header("Authorization", f"Bearer {token}")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            page_repos = json.load(resp)
+        repos.extend(page_repos)
+        if len(page_repos) < 100:
+            break
+        page += 1
+    return repos
 
 
 def main():
