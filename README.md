@@ -155,12 +155,12 @@
 
   ### 📬 Conecte-se
   
-  <a href="https://www.linkedin.com/in/manoelvictorduarte/" target="_blank"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white"></a>
-  <a href="mailto:victorduarterabelo@live.com" target="_blank"><img src="https://img.shields.io/badge/Outlook-0078D4?style=for-the-badge&logo=microsoft-outlook&logoColor=white"></a>
-  <a href="https://wa.me/5538999616992" target="_blank"><img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
-  <a href="https://wa.me/5511941321467" target="_blank"><img src="https://img.shields.io/badge/WhatsApp%20Armadaine-128C7E?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
-  <a href="https://www.instagram.com/dmanoelvictor/" target="_blank"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white"></a>
-  <a href="https://armadaine.online" target="_blank"><img src="https://img.shields.io/badge/Armadaine-0A1628?style=for-the-badge&logo=shield&logoColor=00D4B8"></a>
+  <a href="https://www.linkedin.com/in/manoelvictorduarte/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white"></a>
+  <a href="mailto:victorduarterabelo@live.com" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Outlook-0078D4?style=for-the-badge&logo=microsoft-outlook&logoColor=white"></a>
+  <a href="https://wa.me/5538999616992" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
+  <a href="https://wa.me/5511941321467" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/WhatsApp%20Armadaine-128C7E?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
+  <a href="https://www.instagram.com/dmanoelvictor/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white"></a>
+  <a href="https://armadaine.online" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Armadaine-0A1628?style=for-the-badge&logo=shield&logoColor=00D4B8"></a>
 
   <p>
     🔗 <a href="https://github.com/ManoelVictorD">GitHub</a> • <a href="https://www.linkedin.com/in/manoelvictorduarte/">LinkedIn</a> • 📸 Instagram pessoal: <a href="https://www.instagram.com/dmanoelvictor/">@dmanoelvictor</a> • Instagram da consultoria: <a href="https://www.instagram.com/armadaine/">@armadaine</a>
