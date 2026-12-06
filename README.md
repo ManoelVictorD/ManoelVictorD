@@ -124,9 +124,9 @@
 | [Guardião Digital](https://www.linkedin.com/in/manoelvictorduarte/) | Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas. |
 | [TalentPulse AI](https://github.com/ManoelVictorD/talent-pulse-ai) | Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências. |
 | [IA - O Futuro é Agora](https://hotm.art/S5UQdwQR) | Livro sobre Prompt Engineering e UX aplicada à IA Generativa. |
-| [Sistema Reconhecimento Facial](https://github.com/ManoelVictorD/sistema-reconhecimento-facial) | Sistema de reconhecimento facial com Flask e face_recognition |
-| [Site Lafaiat](https://github.com/ManoelVictorD/site-lafaiat) | Site institucional da L'Afaiat — confecção private label, Jundiaí-SP. |
-| [Meu Portfolio](https://github.com/ManoelVictorD/meu-portfolio) | Portfólio pessoal — vitrine de projetos. |
+| [Sistema Reconhecimento Facial](https://github.com/ManoelVictorD/sistema-reconhecimento-facial) | Sistema de reconhecimento facial com Flask e face_recognition: cadastro e autenticação por biometria facial, painel administrativo, controle de acesso e logs, com segurança e privacidade (LGPD) para dados biométricos. |
+| [Site Lafaiat](https://github.com/ManoelVictorD/site-lafaiat) | Site institucional da L'Afaiat — confecção private label de moda feminina (Jundiaí-SP): páginas institucionais, blog, portfólio, formulários de contato e candidatura, publicado no GitHub Pages. |
+| [Meu Portfolio](https://github.com/ManoelVictorD/meu-portfolio) | Portfólio vivo de Manoel Victor Duarte: site estático elegante e moderno que exibe os projetos em destaque e lista todos os repositórios automaticamente a partir da API do GitHub, com busca, filtros por categoria e terminal interativo. |
 <!-- PORTFOLIO:END -->
   ---
 
