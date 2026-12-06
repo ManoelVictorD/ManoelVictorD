@@ -1,0 +1,39 @@
+# CodeQL — perfil GitHub (ManoelVictorD)
+# Análise estática dos scripts Python do perfil (2026-12-06, camadas
+# adicionais). O repositório não tinha SAST: os scripts rodam no GitHub
+# Actions com GITHUB_TOKEN, então valem a mesma análise dos outros repos.
+# Roda em push/PR e semanalmente. Findings não quebram o job (o CodeQL
+# só envia o SARIF); o portão é o conjunto de jobs do CI.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * 1' # toda segunda, 07:00 UTC
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  codeql:
+    name: CodeQL (Python)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          languages: python
+          # Queries estendidas: security-extended cobre mais regras de
+          # segurança que o pack padrão.
+          queries: security-extended
+          build-mode: none
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3

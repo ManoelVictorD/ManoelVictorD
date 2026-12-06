@@ -64,3 +64,11 @@ O que este repositório **não é** (fora de escopo para reportes aqui):
 - Os scripts Python usam só a stdlib, validam a origem dos dados
   (API pública do GitHub via HTTPS) e falham sem escrever arquivo
   parcial se a API falhar.
+- CodeQL com queries `security-extended` roda sobre os scripts Python
+  (workflow `codeql.yml`, 2026-12-06).
+- Branch `main` protegida (2026-12-06): force-push e deleção bloqueados.
+  Não há exigência de PR nem de status checks: o workflow diário de
+  atualização do card usa `GITHUB_TOKEN` (não-admin) e precisa continuar
+  podendo pushar direto no `main` — uma exigência de PR quebraria essa
+  automação. O fluxo de push via API segue funcionando — verificado por
+  push após a ativação.
