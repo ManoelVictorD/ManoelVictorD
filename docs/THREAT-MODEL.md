@@ -1,0 +1,127 @@
+# Modelo de ameaça — ManoelVictorD (perfil)
+
+Repositório do perfil do GitHub: o `README.md` é a página pública de
+Manoel Victor Duarte, e dois scripts Python regeneram, todos os dias,
+o card de linguagens (`top-languages.svg`) e a seção "Portfólio de
+Inovação Selecionado" do README, a partir da API pública do GitHub.
+Não há site, não há backend, não há dado de usuário: o ativo é a
+**veracidade do perfil** — um card com números errados ou uma tabela
+com links trocados é a primeira coisa que um recrutador ou um cliente
+vê.
+
+## Ativos
+
+| Ativo | Por que importa |
+|---|---|
+| **Veracidade do README** (projetos, links, estatísticas) | É a porta de entrada profissional; conteúdo errado ou link trocado destrói confiança |
+| **Card de linguagens** (`top-languages.svg`, gerado por API) | Mostra a distribuição real de código; um SVG corrompido ou com dado errado é visível no perfil |
+| **GITHUB_TOKEN nos workflows** | O token do `github-actions[bot]` escreve no `main` (commit do card e do README) e no branch `output` (snake) — se vazar ou for mal usado, qualquer um com ele escreve no perfil |
+| **Branch `output`** (SVG do snake) | O workflow publica ali; conteúdo trocado aparece no README como imagem |
+
+## Atacantes e vetores
+
+| Atacante / vetor | O que pode fazer | Controle |
+|---|---|---|
+| **Nome de linguagem hostil na API** (linguagem com `<`, `&`, `"` ou quebra de linha) | O `generate-languages-card.py` interpolava o nome direto no SVG (`<text>...{lang}</text>`): um nome malicioso quebra o XML ou injeta marcação — e SVG renderizado no navegador pode executar script | **Corrigido (2026-12-07, teste adversário A21):** o nome passa por `xml.sax.saxutils.escape()` antes de entrar no SVG. Os nomes vêm do Linguist (conjunto fechado), mas o código não confia nisso. Vetor verificado com linguagem fictícia hostil |
+| **Descrição de repositório hostil na API** (com `\|`, quebra de linha, `](url)` ou HTML) | O `generate-portfolio-section.py` interpolava a descrição direto na célula da tabela Markdown (`\| ... \| {desc} \|`): um `\|` quebra a tabela, uma quebra de linha quebra a linha, um `[texto](url)` injeta um link clicável na descrição | **Corrigido (2026-12-07, teste adversário A21):** a descrição e o nome passam por `_celula_segura()` antes de entrar na tabela (`\|` vira `\|` escapado, quebras de linha viram espaço, `[` vira `\[` — o GitHub renderiza `\[` como `[` literal). O link da API passa por `_link_seguro()` na fronteira (só `https://github.com/`, o resto cai no fallback do perfil). Os links curados (LinkedIn, Hotmart) são constantes do arquivo e não passam pelo validador — ver teste adversário |
+| **Resposta da API malformada ou hostil** (`languages_url` ausente, `nbytes` não numérico, `repos` não sendo lista) | O script quebra no meio e escreve arquivo parcial — ou não escreve nada | Fail-closed por desenho: qualquer exceção antes da escrita sai sem escrever (`SystemExit` / `return 1`); o SVG/README antigo permanece. `int(nbytes)` levanta `ValueError` em vez de escrever lixo |
+| **Token com permissão demais** (Scorecard `TokenPermissionsID` ×5) | Um workflow comprometido (ex.: action terceira) com token amplo escreve em mais lugares que o necessário | **Corrigido (2026-12-07):** top-level `permissions: {}` (deny-by-default) nos 4 workflows + permissões mínimas por job (`contents: read`, `security-events: write` só no CodeQL, `contents: write` só nos 2 jobs que commitam). Exceção documentada: o job `update` PRECISA de `contents: write` e de credencial persistida no checkout, porque ele mesmo faz `git push` do card e do README (ver zizmor abaixo) |
+| **Workflow injection** (texto não confiável interpolado em `run:`) | Nenhum workflow interpola evento/PR em `run:` — verificado por grep: os únicos `${{ }}` são `github.repository_owner` (dado confiável, do próprio repo) e `secrets.GITHUB_TOKEN` em `env:` |
+| **Action terceira comprometida** (`Platane/snk`, `crazy-max/ghaction-github-pages`) | Código de terceiro roda com o token do job | Ambas fixadas por SHA completo (não por tag); `actions.lock` verificado no CI (A34); permissões mínimas por job limitam o estrago |
+| **Push direto no main sem CI** | Código sem revisão e sem checks entra no main | Branch protection no `main` com **status checks obrigatórios** (habilitado em 2026-12-07 — ver §A15): `CodeQL (Python)`, `Varredura de segredos (gitleaks)`, `Scorecard analysis`, `generate` (snake) e `Verificar actions.lock`. O job `update` NÃO é obrigatório: ele só roda quando `scripts/` muda, então nem todo push o tem — exigi-lo travaria pushes que não tocam nos scripts. `enforce_admins: false` — o dono (admin) mantém bypass para os pushes via API, que são o fluxo de publicação deste projeto; a proteção vale contra deleção/force-push e contra colaboradores não-admin |
+| **Segredo vazado no repo** | Não há segredo no repo (só o `GITHUB_TOKEN` efêmero dos workflows) | Gitleaks com histórico completo no CI (bloqueante); push protection habilitado |
+
+## OSSF Scorecard
+
+- Alertas abertos no code scanning (2026-12-07, antes da correção):
+  `TokenPermissionsID` ×5, `LicenseID`, `FuzzingID`,
+  `CodeReviewID`, `CIIBestPracticesID`.
+- Após a correção desta passada (re-verificação após o push):
+  - `TokenPermissionsID` ×5 — **corrigido** (permissões mínimas por
+    job + top-level vazio). A confirmação é a próxima execução do
+    Scorecard (semanal + a cada push no `main`).
+  - `LicenseID` — **corrigido** (`LICENSE` MIT na raiz).
+  - `FuzzingID` — **por desenho**: não há o que fuzzar (os scripts
+    só leem JSON da API e escrevem texto; não há parser de entrada
+    não confiável).
+  - `CodeReviewID` — **por desenho**: repositório de um único
+    mantenedor; os commits dos workflows são do `github-actions[bot]`
+    e os pushes são diretos no `main` (a branch protection exige
+    status checks, não revisão por PR — não há segundo revisor).
+  - `CIIBestPracticesID` — **por desenho**: exige cadastro manual no
+    OpenSSF Best Practices (badge). Processo externo, não defeito do
+    código.
+- O Scorecard é somente leitura (medição, não portão).
+
+## A15 — branch protection com status checks obrigatórios
+
+- Antes: proteção existia, mas `required_status_checks: false`.
+- Depois (2026-12-07): `required_status_checks` habilitado com
+  `strict: true` e os contextos que rodam em todo push no `main`
+  (verificados no HEAD `6bbbe8a` via API antes de habilitar):
+  `CodeQL (Python)`, `Varredura de segredos (gitleaks)`,
+  `Scorecard analysis`, `generate`, `Verificar actions.lock`.
+- O job `update` fica fora da lista de propósito: ele só é
+  disparado quando `scripts/` muda.
+
+## zizmor (auditoria de workflows, A34)
+
+- Primeira execução: 2026-12-07, `zizmor 1.33.1`, sobre
+  `.github/workflows/` (modo offline).
+- Achados e correção:
+  - `artipacked` (médio, 4 ocorrências): checkouts sem
+    `persist-credentials: false` — **corrigido** em 3 dos 4
+    workflows. **Exceção documentada:** o
+    `update-languages-card.yml` PRECISA da credencial persistida: o
+    job termina com `git push` do card e do README usando o token do
+    checkout. Sem persistência, o push falha com 403. O risco é
+    aceito e limitado: o job só roda código do próprio repositório
+    (2 scripts Python revisados), não há `upload-artifact` nem
+    action terceira no job, e o token tem só `contents: write`.
+- Após as correções, nova execução do zizmor: **1 achado restante
+  (a exceção documentada acima)**, 0 achado corrigível.
+
+## O que este projeto NÃO protege (fora de escopo, declarado)
+
+- **A API do GitHub**: se a API devolver dado errado, o card e a
+  tabela refletem o dado errado — os scripts não têm fonte
+  independente para conferir. A defesa é a validação de forma (tipos,
+  fail-closed) e o fato de que a fonte é o próprio GitHub do dono.
+- **O perfil do GitHub em si**: configurações da conta, 2FA e
+  sessões são responsabilidade do dono, fora do repositório.
+
+## Controles resumidos
+
+Repo de conteúdo · sem backend · sem segredo · sem dado pessoal ·
+fail-closed (nunca escreve arquivo parcial) · nomes de linguagem
+escapados no SVG · descrições sanitizadas na tabela Markdown ·
+permissões mínimas por job + top-level vazio · Gitleaks + CodeQL
+`security-extended` + Scorecard no CI · actions fixadas por SHA +
+`actions.lock` verificado no CI · branch protection com status
+checks obrigatórios · zizmor com só a exceção documentada.
+
+## Correção da auditoria de baseline v2.3 — 2026-12-07
+
+- **A34 (`actions.lock`) — corrigido:** `.github/workflows/actions.lock`
+  gerado a partir dos 4 workflows + job `lockfile` no workflow
+  `.github/workflows/lockfile.yml` (`gh actions-lock --verify`,
+  bloqueante). O perfil não tem `ci.yml`; o job vive num workflow
+  próprio para não misturar com o CodeQL.
+- **A23 (TokenPermissions ×5) — corrigido:** ver §Atacantes e vetores.
+- **A15 parcial — corrigido:** status checks obrigatórios habilitados
+  (ver §A15).
+- **Licença MIT — corrigido:** `LICENSE` (MIT, 2026, Manoel Victor
+  Duarte) na raiz — mesmo padrão dos demais repositórios.
+- **THREAT-MODEL.md — corrigido:** este documento (não existia).
+- **A21 (teste adversário) — corrigido:** `docs/TESTE-ADVERSARIO.md`
+  com os vetores tentados e o resultado de cada um + testes
+  executáveis em `tests/test_adversario.py` (stdlib, sem dependência
+  externa). Dois vetores encontraram falha real e foram corrigidos
+  antes do push (SVG e tabela Markdown — ver tabela acima).
+- **A26 (plano de incidente) — corrigido:** `docs/INCIDENT-RESPONSE.md`.
+- **A25 (SBOM) — N/A justificado:** o repositório não tem dependência
+  de pacote (os scripts são só stdlib; não há `package.json`,
+  `requirements.txt` nem `Dockerfile`) e não publica artefato — não
+  há lista de materiais a gerar. O que existe de supply chain são as
+  Actions (fixadas por SHA + `actions.lock`) e as 2 actions de
+  terceiros (fixadas por SHA), cobertas pelo job `lockfile`.

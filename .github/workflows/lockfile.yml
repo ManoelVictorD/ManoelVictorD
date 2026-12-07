@@ -1,0 +1,39 @@
+# Verificar actions.lock — perfil GitHub (ManoelVictorD)
+# O perfil não tem ci.yml; o job de verificação do lockfile vive num
+# workflow próprio para não misturar com o CodeQL.
+# A34, baseline v2.3: o lockfile trava cada action pelo SHA do commit.
+# Se um workflow mudar de action/versão sem regenerar o lockfile, este
+# job falha e o push não passa.
+# Geração: python3 gen_actions_lock.py ManoelVictorD --out .github/workflows/actions.lock
+name: Verificar actions.lock
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Top-level vazio (deny-by-default, A23): o job só lê o conteúdo.
+permissions: {}
+
+jobs:
+  lockfile:
+    name: Verificar actions.lock
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install gh-actions-lock
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+
+      - name: Verify actions.lock
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh actions-lock --verify

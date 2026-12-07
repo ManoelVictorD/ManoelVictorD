@@ -45,6 +45,54 @@ FALLBACK_DESC = {
 }
 
 
+def _celula_segura(texto):
+    """Higieniza um valor para uma célula da tabela Markdown.
+
+    A descrição (e o nome) do repositório vêm da API do GitHub e são
+    interpolados na tabela do README: um ``|`` criaria uma coluna
+    extra, uma quebra de linha criaria uma linha extra e um
+    ``[texto](url)`` injetaria um link clicável na descrição. A
+    célula vira uma linha só, com ``|`` escapado (``\\|``) e ``[``
+    escapado (``\\[`` — o GitHub renderiza ``\\[`` como ``[``
+    literal, então o texto exibido continua o mesmo).
+    """
+    return (
+        str(texto or "")
+        .replace("\r\n", " ")
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .replace("|", "\\|")
+        .replace("[", "\\[")
+    )
+
+
+def _link_seguro(link):
+    """O link do repositório vem da API (o GitHub sempre gera
+    ``https://github.com/...``). Se vier qualquer outra coisa —
+    esquema estranho, espaço, ``)`` que quebraria a sintaxe
+    ``[nome](link)`` — cai no fallback do perfil, nunca no texto
+    do usuário."""
+    link = str(link or "").strip()
+    if not link.startswith("https://github.com/"):
+        return "https://github.com/ManoelVictorD"
+    if any(c in link for c in (" ", ")", "]", '"', "'")):
+        return "https://github.com/ManoelVictorD"
+    return link
+
+
+def montar_tabela(rows):
+    """Monta a seção do portfólio (marcadores + tabela Markdown).
+
+    Os links das linhas curadas são constantes do arquivo (confiáveis);
+    os links vindos da API já passam por ``_link_seguro`` no ``main``
+    antes de chegar aqui — a tabela só higieniza nome e descrição.
+    """
+    table = ["| Projeto | Descrição |", "|---|---|"]
+    for name, link, desc in rows:
+        table.append(f"| [{_celula_segura(name)}]({link}) | {_celula_segura(desc)} |")
+    return "\n".join([START] + table + [END])
+
+
 def prettify(name):
     return " ".join(w.capitalize() for w in name.replace("_", "-").split("-") if w)
 
@@ -92,11 +140,10 @@ def main():
         new_repos.append((prettify(name), r.get("html_url", ""), desc, r.get("created_at", "")))
     new_repos.sort(key=lambda x: x[3], reverse=True)  # mais recentes primeiro
     for name, link, desc, _ in new_repos:
-        rows.append((name, link, desc))
-    table = ["| Projeto | Descrição |", "|---|---|"]
-    for name, link, desc in rows:
-        table.append(f"| [{name}]({link}) | {desc} |")
-    section = "\n".join([START] + table + [END])
+        # O link vem da API: valida na fronteira (ver _link_seguro) —
+        # nunca o texto do usuário chega à sintaxe [nome](link).
+        rows.append((name, _link_seguro(link), desc))
+    section = montar_tabela(rows)
     try:
         text = open(readme, encoding="utf-8").read()
     except FileNotFoundError:

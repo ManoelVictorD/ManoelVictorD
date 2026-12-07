@@ -14,9 +14,11 @@ on:
   schedule:
     - cron: '0 7 * * 1' # toda segunda, 07:00 UTC
 
-permissions:
-  contents: read
-  security-events: write
+# Top-level vazio (deny-by-default, A23): cada job declara só o que
+# usa — o codeql (contents: read + security-events: write) e o
+# gitleaks (contents: read). Antes o top-level dava
+# security-events: write a todos os jobs (TokenPermissionsID).
+permissions: {}
 
 jobs:
   codeql:
@@ -27,6 +29,8 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Initialize CodeQL
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         with:
@@ -50,6 +54,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

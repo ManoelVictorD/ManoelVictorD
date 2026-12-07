@@ -9,6 +9,10 @@ on:
     branches:
     - main
 
+# Top-level vazio (deny-by-default, A23): o job `generate` já
+# declara contents: write (precisa publicar no branch `output`).
+permissions: {}
+
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -22,6 +26,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Generate github-contribution-grid-snake.svg
         uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3

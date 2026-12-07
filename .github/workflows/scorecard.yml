@@ -12,7 +12,10 @@ on:
   push:
     branches: [ "main" ]
 
-permissions: read-all
+# Top-level vazio (deny-by-default, A23): o job `analysis` já
+# declara as quatro permissões que usa (security-events, actions,
+# contents, id-token). Antes o top-level era read-all para todos.
+permissions: {}
 
 jobs:
   analysis:
