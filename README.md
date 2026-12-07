@@ -128,8 +128,16 @@
 | [Guardião Digital](https://www.linkedin.com/in/manoelvictorduarte/) | Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas. |
 | [TalentPulse AI](https://github.com/ManoelVictorD/talent-pulse-ai) | Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências. |
 | [IA - O Futuro é Agora](https://hotm.art/S5UQdwQR) | Livro sobre Prompt Engineering e UX aplicada à IA Generativa. |
-| [Chico Ai](https://github.com/ManoelVictorD/chico-ai) | Chico Aí — marketplace local de Francisco Dumont/MG: PWA offline, catálogo, pedidos por Pix ou na entrega. Supabase (RLS) + Dexie. |
-| [Painel De Publicacoes](https://github.com/ManoelVictorD/painel-de-publicacoes) | Painel de controle das publicações — Instagram, Facebook, YouTube, Boneca e GitHub: agenda, legendas, status, verificação e o programa de projetos. |
+| [Mcp Guard](https://github.com/ManoelVictorD/mcp-guard) | Scanner de segurança para servidores MCP — audite antes de conectar seu agente |
+| [Notas Blindadas](https://github.com/ManoelVictorD/notas-blindadas) | Notas sensíveis criptografadas — só no seu computador, multiplataforma |
+| [Lgpd Mcp](https://github.com/ManoelVictorD/lgpd-mcp) | Servidor MCP de LGPD — artigos, prazos e sanções com fonte e data |
+| [Phishing Sim](https://github.com/ManoelVictorD/phishing-sim) | Jogo de treino anti-golpe em pt-BR — aprenda a reconhecer fraude jogando |
+| [Mei No Azul](https://github.com/ManoelVictorD/mei-no-azul) | Saúde financeira e fiscal do MEI em um lugar só — DAS, dívidas, teto e caixa |
+| [Shadow Ai Radar](https://github.com/ManoelVictorD/shadow-ai-radar) | Radar de Shadow AI — descubra quais ferramentas de IA Aplicada sua empresa usa, sem sair da máquina |
+| [Das Mei](https://github.com/ManoelVictorD/das-mei) | DAS do MEI em dia — situação, vencimentos e risco de exclusão, offline |
+| [Fila Tarefas](https://github.com/ManoelVictorD/fila-tarefas) | Fila de tarefas em segundo plano + painel — retentativas e DLQ num binário só |
+| [Checa Golpe](https://github.com/ManoelVictorD/checa-golpe) | Protetor contra golpes para leigos — cola o link ou a mensagem e descobre se é golpe, em linguagem simples |
+| [Chico Ai](https://github.com/ManoelVictorD/chico-ai) | Chico Aí — marketplace local de Francisco Dumont/MG: PWA online com catálogo, pedidos por Pix, Mercado Pago ou na entrega. Back-end Supabase (Auth + RLS + Edge Functions). |
 | [Repreco 27](https://github.com/ManoelVictorD/repreco-27) | Reprecifique o catálogo inteiro para a reforma tributária (2027–2033) — preço novo por item com margem preservada, ano a ano, offline. Simulador informativo. |
 | [Titular Direto](https://github.com/ManoelVictorD/titular-direto) | Canal de pedido do titular (LGPD) no WhatsApp — ticket, SLA de 15 dias, repasse por webhook e trilha de auditoria. Sem base de titulares. |
 | [Cobra Pix](https://github.com/ManoelVictorD/cobra-pix) | Cobrança Pix com lembrete automático no WhatsApp para MEI — QR Pix, régua de lembretes, portal do cliente, confirmação manual. Gratuito e auto-hospedado. |
