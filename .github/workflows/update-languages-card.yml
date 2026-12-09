@@ -27,8 +27,9 @@ on:
       - 'scripts/generate-portfolio-section.py'
 
 # Top-level vazio (deny-by-default, A23): o job `update` já declara
-# contents: write (precisa commitar o SVG e o README no branch do bot)
-# e pull-requests: write (precisa abrir e mesclar a PR).
+# contents: write (precisa commitar o SVG e o README no branch do bot),
+# pull-requests: write (precisa abrir e mesclar a PR) e actions: write
+# (precisa disparar os checks via workflow_dispatch).
 permissions: {}
 
 jobs:
@@ -42,10 +43,13 @@ jobs:
       cancel-in-progress: false
     # Permissão mínima, no nível do job (2026-12-06, revisto 2026-12-09):
     # contents: write para commitar no branch do bot + pull-requests:
-    # write para abrir e mesclar a PR. Nada além disso.
+    # write para abrir e mesclar a PR + actions: write para disparar
+    # os checks via workflow_dispatch (sem ela, o dispatch devolve
+    # 403 "Resource not accessible by integration"). Nada além disso.
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     steps:
       # SEM persist-credentials: false de propósito (exceção
       # documentada no THREAT-MODEL): o job termina com `git push`
