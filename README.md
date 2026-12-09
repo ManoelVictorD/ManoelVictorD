@@ -128,6 +128,26 @@
 | [Guardião Digital](https://www.linkedin.com/in/manoelvictorduarte/) | Plataforma Full-Stack para análise preditiva de ameaças e vulnerabilidades cibernéticas. |
 | [TalentPulse AI](https://github.com/ManoelVictorD/talent-pulse-ai) | Web Scraping e análise de competitividade no mercado de TI para mapeamento de tendências. |
 | [IA - O Futuro é Agora](https://hotm.art/S5UQdwQR) | Livro sobre Prompt Engineering e UX aplicada à IA Generativa. |
+| [Consent Guard](https://github.com/ManoelVictorD/consent-guard) | Auditoria de consentimentos OAuth em pt-BR — descubra apps esquecidos com acesso à sua conta e revogue em 1 clique, 100% local |
+| [Ci Guardiao](https://github.com/ManoelVictorD/ci-guardiao) | Auditoria local de workflows GitHub Actions em pt-BR, com correção em 1 clique — nada sai da sua máquina |
+| [Estoque Zero](https://github.com/ManoelVictorD/estoque-zero) | Controle de estoque multi-loja com alerta de mínimo no WhatsApp — a loja descobre a falta antes de perder a venda. |
+| [Dosimetria Lgpd](https://github.com/ManoelVictorD/dosimetria-lgpd) | Simulador da faixa de multa da LGPD (Res. CD/ANPD 4/2023) com a projeção da minuta CP 02/2026 — PWA 100% local e offline |
+| [Deepfake Detetive](https://github.com/ManoelVictorD/deepfake-detetive) | Jogo educativo em pt-BR: treine ouvido e olho contra voz clonada e vídeo falso com casos brasileiros reais |
+| [Pix Fraude Dados](https://github.com/ManoelVictorD/pix-fraude-dados) | Análise reproduzível das fraudes no Pix com dados públicos do Banco Central do Brasil (DuckDB + Polars) |
+| [Pdf Assina](https://github.com/ManoelVictorD/pdf-assina) | API minima de assinatura de PDF auto-hospedada (PAdES basica), com verificacao e painel de demonstracao. Sem conta, sem nuvem, sem custo. |
+| [Cidade 3d](https://github.com/ManoelVictorD/cidade-3d) | Gêmeo digital 3D de energia e ocupação — altura e cor dos prédios mostram consumo e ocupação, com ciclo dia/noite e slider de 24h. Dados de exemplo. |
+| [Ruido Nr15](https://github.com/ManoelVictorD/ruido-nr15) | Dose de ruído ocupacional + relatório NR-15 (ESP32 + MQTT + painel, com simulador sem hardware) |
+| [Reforma Mcp](https://github.com/ManoelVictorD/reforma-mcp) | Servidor MCP da reforma tributária — dados versionados, com fonte e data em cada resposta, para agentes de IA brasileiros. |
+| [Radar Vivo](https://github.com/ManoelVictorD/radar-vivo) | Torre de controle de operações em tempo real — KPIs, eventos ao vivo, radar de anomalias e globo 3D |
+| [Nota Certa](https://github.com/ManoelVictorD/nota-certa) | Validador offline de XML de NF-e/NFC-e — grupo IBS/CBS, CST e cClassTrib (NT 2025.002) |
+| [Logs Mcp](https://github.com/ManoelVictorD/logs-mcp) | Servidor MCP que lê, resume e explica logs — diagnóstico de erro para agentes de IA, em pt-BR |
+| [Caixa Split](https://github.com/ManoelVictorD/caixa-split) | Simulador de caixa com split payment — gap de capital de giro dia a dia, por meio de pagamento e fase (2027) |
+| [Energia Fantasma](https://github.com/ManoelVictorD/energia-fantasma) | Monitor de consumo por tomada — caçe o standby e veja a economia em R$ (com simulador sem hardware) |
+| [Orcamento Express](https://github.com/ManoelVictorD/orcamento-express) | Gerador de orçamento instantâneo para prestadores — itens, PDF, WhatsApp, offline (PWA) |
+| [Sankey Vivo](https://github.com/ManoelVictorD/sankey-vivo) | Fluxo de dinheiro como Sankey 3D + scrollytelling — percorra a receita até o lucro |
+| [Sql Misterio](https://github.com/ManoelVictorD/sql-misterio) | Mistério policial resolvido com SQL — aprenda SQL investigando, em pt-BR |
+| [Avaliacao Google](https://github.com/ManoelVictorD/avaliacao-google) | Automação de avaliação pós-serviço — cliente feliz vai para o Google, insatisfeito vai para o canal privado |
+| [Preco Vigia](https://github.com/ManoelVictorD/preco-vigia) | Vigia de preços de concorrente com alerta no WhatsApp — auto-hospedado |
 | [Mcp Guard](https://github.com/ManoelVictorD/mcp-guard) | Scanner de segurança para servidores MCP — audite antes de conectar seu agente |
 | [Notas Blindadas](https://github.com/ManoelVictorD/notas-blindadas) | Notas sensíveis criptografadas — só no seu computador, multiplataforma |
 | [Lgpd Mcp](https://github.com/ManoelVictorD/lgpd-mcp) | Servidor MCP de LGPD — artigos, prazos e sanções com fonte e data |
