@@ -201,6 +201,10 @@ este repo — o que existe cobre o que há para cobrir:
   (`test.yml`, `codeql.yml`, `lockfile.yml`, `scorecard.yml` —
   `snake.yml` já tinha). Mecanismo validado em 09/12 com dispatch
   manual do `snake.yml` no branch do bot: o check `generate`
-  apareceu no HEAD da PR e passou. Verificação ponta a ponta (nova
+  apareceu no HEAD da PR e passou. **Segunda verificação (09/12):**
+  o passo de PR falhou no push — "(stale info)": o
+  `--force-with-lease` exige o ref remoto local, e o checkout raso
+  não o tinha. Correção: fetch do branch do bot antes do push (só se
+  o branch existir no remoto). Verificação ponta a ponta (nova
   execução do workflow, PR mesclada por ele mesmo) no relatório da
   auditoria dupla 09/12.

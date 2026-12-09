@@ -83,7 +83,12 @@ jobs:
           # O branch do bot é recriado a cada execução a partir do main
           # atual: ele só contém commits gerados por este workflow, então
           # recriar (e forçar o push com lease) nunca descarta trabalho
-          # de mais ninguém.
+          # de mais ninguém. O fetch antes do push é obrigatório: sem o
+          # ref remoto local, o --force-with-lease rejeita o push com
+          # "stale info" (foi o que aconteceu na verificação de 09/12).
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git fetch --depth=1 origin "$BRANCH"
+          fi
           git checkout -B "$BRANCH"
           git push --force-with-lease -u origin "$BRANCH"
           EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
