@@ -25,10 +25,10 @@ vê.
 | **Nome de linguagem hostil na API** (linguagem com `<`, `&`, `"` ou quebra de linha) | O `generate-languages-card.py` interpolava o nome direto no SVG (`<text>...{lang}</text>`): um nome malicioso quebra o XML ou injeta marcação — e SVG renderizado no navegador pode executar script | **Corrigido (2026-12-07, teste adversário A21):** o nome passa por `xml.sax.saxutils.escape()` antes de entrar no SVG. Os nomes vêm do Linguist (conjunto fechado), mas o código não confia nisso. Vetor verificado com linguagem fictícia hostil |
 | **Descrição de repositório hostil na API** (com `\|`, quebra de linha, `](url)` ou HTML) | O `generate-portfolio-section.py` interpolava a descrição direto na célula da tabela Markdown (`\| ... \| {desc} \|`): um `\|` quebra a tabela, uma quebra de linha quebra a linha, um `[texto](url)` injeta um link clicável na descrição | **Corrigido (2026-12-07, teste adversário A21):** a descrição e o nome passam por `_celula_segura()` antes de entrar na tabela (`\|` vira `\|` escapado, quebras de linha viram espaço, `[` vira `\[` — o GitHub renderiza `\[` como `[` literal). O link da API passa por `_link_seguro()` na fronteira (só `https://github.com/`, o resto cai no fallback do perfil). Os links curados (LinkedIn, Hotmart) são constantes do arquivo e não passam pelo validador — ver teste adversário |
 | **Resposta da API malformada ou hostil** (`languages_url` ausente, `nbytes` não numérico, `repos` não sendo lista) | O script quebra no meio e escreve arquivo parcial — ou não escreve nada | Fail-closed por desenho: qualquer exceção antes da escrita sai sem escrever (`SystemExit` / `return 1`); o SVG/README antigo permanece. `int(nbytes)` levanta `ValueError` em vez de escrever lixo |
-| **Token com permissão demais** (Scorecard `TokenPermissionsID` ×5) | Um workflow comprometido (ex.: action terceira) com token amplo escreve em mais lugares que o necessário | **Corrigido (2026-12-07):** top-level `permissions: {}` (deny-by-default) nos 4 workflows + permissões mínimas por job (`contents: read`, `security-events: write` só no CodeQL, `contents: write` só nos 2 jobs que commitam). Exceção documentada: o job `update` PRECISA de `contents: write` e de credencial persistida no checkout, porque ele mesmo faz `git push` do branch do bot (ver zizmor abaixo); desde 09/12 ele também precisa de `pull-requests: write` para abrir e mesclar a PR e de `actions: write` para disparar os checks via `workflow_dispatch` (sem ela, o dispatch devolve 403) |
+| **Token com permissão demais** (Scorecard `TokenPermissionsID` ×5) | Um workflow comprometido (ex.: action terceira) com token amplo escreve em mais lugares que o necessário | **Corrigido (2026-12-07):** top-level `permissions: {}` (deny-by-default) nos 4 workflows + permissões mínimas por job (`contents: read`, `security-events: write` só no CodeQL, `contents: write` só nos 2 jobs que commitam). Exceção documentada: o job `update` PRECISA de `contents: write` e de credencial persistida no checkout, porque ele mesmo faz `git push` do branch do bot (ver zizmor abaixo); desde 09/12 ele também precisa de `pull-requests: write` para abrir a PR e tentar o merge. O `actions: write` chegou a existir no job para disparar os checks via `workflow_dispatch`, mas foi removido em 09/12: o dispatch não serve para a PR (os check runs não entram no rollup — ver §Correção da auditoria dupla 09/12) |
 | **Workflow injection** (texto não confiável interpolado em `run:`) | Nenhum workflow interpola evento/PR em `run:` — verificado por grep: os únicos `${{ }}` são `github.repository_owner` (dado confiável, do próprio repo) e `secrets.GITHUB_TOKEN` em `env:` |
 | **Action terceira comprometida** (`Platane/snk`, `crazy-max/ghaction-github-pages`) | Código de terceiro roda com o token do job | Ambas fixadas por SHA completo (não por tag); `actions.lock` verificado no CI (A34); permissões mínimas por job limitam o estrago |
-| **Push direto no main sem CI** | Código sem revisão e sem checks entra no main | Branch protection no `main` com **status checks obrigatórios** (habilitado em 2026-12-07 — ver §A15): `CodeQL (Python)`, `Varredura de segredos (gitleaks)`, `Scorecard analysis`, `generate` (snake) e `Verificar actions.lock`. **Desde 09/12 o próprio bot não empurra mais direto no main:** o push direto do job `update` foi rejeitado em 08/12 (run 48119393657, "6 of 6 required status checks are expected") e a entrega passou a ser via PR (`bot/update-languages-card` → merge com squash após todos os checks). O job `update` NÃO é obrigatório como check (ele só roda em agenda e quando `scripts/` muda, então nem todo push o tem) — mas o conteúdo que ele gera só entra no main depois dos 6 checks da PR. `enforce_admins: false` — o dono (admin) mantém bypass para os pushes via API, que são o fluxo de publicação deste projeto; a proteção vale contra deleção/force-push e contra colaboradores não-admin |
+| **Push direto no main sem CI** | Código sem revisão e sem checks entra no main | Branch protection no `main` com **status checks obrigatórios** (habilitado em 2026-12-07 — ver §A15): `CodeQL (Python)`, `Varredura de segredos (gitleaks)`, `Scorecard analysis`, `generate` (snake) e `Verificar actions.lock`. **Desde 09/12 o próprio bot não empurra mais direto no main:** o push direto do job `update` foi rejeitado em 08/12 (run 48119393657, "6 of 6 required status checks are expected") e a entrega passou a ser via PR (`bot/update-languages-card` → merge manual com bypass, ou por PAT — ver §Correção da auditoria dupla 09/12: o merge automático pelo `GITHUB_TOKEN` é inviável, porque os checks da PR do bot não entram no rollup sem aprovação). O job `update` NÃO é obrigatório como check (ele só roda em agenda e quando `scripts/` muda, então nem todo push o tem) — mas o conteúdo que ele gera só entra no main por PR mesclada. `enforce_admins: false` — o dono (admin) mantém bypass para os pushes via API, que são o fluxo de publicação deste projeto; a proteção vale contra deleção/force-push e contra colaboradores não-admin |
 | **Segredo vazado no repo** | Não há segredo no repo (só o `GITHUB_TOKEN` efêmero dos workflows) | Gitleaks com histórico completo no CI (bloqueante); push protection habilitado |
 
 ## OSSF Scorecard
@@ -213,3 +213,36 @@ este repo — o que existe cobre o que há para cobrir:
   no job `update` (permissão mínima, só nesse job, documentada).
   Verificação ponta a ponta (nova execução do workflow, PR mesclada
   por ele mesmo) no relatório da auditoria dupla 09/12.
+
+- **Correção da correção — o dispatch NÃO serve para a PR
+  (09/12, runs 48296367414 e 48298484330, verificado ao vivo):** a
+  quarta verificação falhou no passo de espera — "no checks reported
+  on the 'bot/update-languages-card' branch" — mesmo com 8 check runs
+  no commit do HEAD da PR (4 verdes na hora). Diagnóstico: os check
+  runs de `workflow_dispatch` caem no commit, mas NÃO entram no
+  `statusCheckRollup` da PR (GraphQL: rollup com 3 contextos e estado
+  SUCCESS, mas `mergeStateStatus: BLOCKED` — os 5 checks obrigatórios
+  restantes continuam ausentes do rollup), então `gh pr checks`
+  nunca os vê e o merge fica bloqueado. Além disso o dispatch do
+  Scorecard fora do main falha — "Only the default branch main is
+  supported" (run 48298484330) — e cria um check duplicado com falha.
+  Em compensação, o Scorecard via `pull_request` FUNCIONA (run
+  48298481394, aprovada manualmente, SUCCESS): o gatilho
+  `pull_request` em `scorecard.yml` e `snake.yml` fica, e dá checks
+  reais na PR. As runs nativas de `pull_request` na PR do bot ficam
+  como `action_required` (o GitHub exige aprovação para runs de PR
+  criada pelo `GITHUB_TOKEN`) — os checks reais só rodam após
+  aprovação. **Decisão:** o workflow não dispara mais checks nem
+  falha quando o merge não é possível — atualiza a PR, consulta o
+  `mergeStateStatus` via GraphQL e só mescla se estiver CLEAN; se
+  estiver BLOCKED, sai verde com a PR pronta para revisão manual
+  (um clique, com bypass) ou para um PAT. O `actions: write` foi
+  removido do job `update` (não é mais necessário). **O que falta do
+  Manoel para a automação completa:** um PAT fine-grained (gratuito)
+  do GitHub, com permissão de escrita neste repositório, salvo como
+  secret do repositório (ex.: `BOT_PAT`) — com ele o workflow volta a
+  empurrar direto no main (bypass, como os pushes via API) ou a
+  mesclar a PR sozinho. Sem o PAT, a PR fica pronta e o merge é
+  manual. Nenhuma credencial foi inventada; nenhum check obrigatório
+  foi removido da proteção (o Scorecard continua medição, não portão
+  — ver §OSSF Scorecard).

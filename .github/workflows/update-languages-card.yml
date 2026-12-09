@@ -11,11 +11,27 @@ name: Atualizar card de linguagens e portfólio
 # "GH006: Protected branch update failed ... 6 of 6 required status
 # checks are expected"): o main é protegido com status checks
 # obrigatórios e o GITHUB_TOKEN não tem bypass. O workflow agora abre
-# uma PR do branch bot/update-languages-card, aguarda todos os checks
-# obrigatórios e mescla com squash — o card e o README só entram no
-# main depois de passar por CodeQL, gitleaks, teste adversário,
-# lockfile, Scorecard e snake, como qualquer outra mudança. Sem
-# mudança no card nem no README, nenhuma PR é aberta.
+# uma PR do branch bot/update-languages-card e deixa o card e o README
+# prontos para revisão — o merge acontece quando os checks
+# obrigatórios estão verdes e alguém com bypass (ou um PAT) mescla.
+# Sem mudança no card nem no README, nenhuma PR é aberta.
+#
+# LIMITES VERIFICADOS AO VIVO EM 09/12 (runs 48289310283,
+# 48292964399, 48294474363, 48296367414 — não reintroduzir):
+# - Disparar os checks via workflow_dispatch NÃO serve para a PR: os
+#   check runs caem no commit, mas NÃO entram no statusCheckRollup da
+#   PR, então `gh pr checks` vê "no checks reported" e os checks
+#   obrigatórios continuam ausentes (merge BLOCKED). Além disso o
+#   Scorecard recusa dispatch fora do main ("Only the default branch
+#   main is supported") e cria um check duplicado com falha.
+# - As runs nativas de pull_request na PR do bot ficam como
+#   action_required (o GitHub exige aprovação para runs de PR criada
+#   pelo GITHUB_TOKEN) — os checks reais só rodam após aprovação.
+# Por isso este workflow NÃO dispara checks nem falha quando o merge
+# não é possível: ele atualiza a PR e o merge fica para revisão
+# manual (um clique, com bypass) ou para um PAT do Manoel (ver
+# docs/THREAT-MODEL.md). A automação completa (merge sem intervenção)
+# exige um PAT fine-grained do Manoel como secret do repositório.
 on:
   schedule:
     - cron: '0 6 * * *' # todo dia 06:00 UTC (03:00 BRT)
@@ -27,9 +43,8 @@ on:
       - 'scripts/generate-portfolio-section.py'
 
 # Top-level vazio (deny-by-default, A23): o job `update` já declara
-# contents: write (precisa commitar o SVG e o README no branch do bot),
-# pull-requests: write (precisa abrir e mesclar a PR) e actions: write
-# (precisa disparar os checks via workflow_dispatch).
+# contents: write (precisa commitar o SVG e o README no branch do bot)
+# e pull-requests: write (precisa abrir e mesclar a PR).
 permissions: {}
 
 jobs:
@@ -43,13 +58,13 @@ jobs:
       cancel-in-progress: false
     # Permissão mínima, no nível do job (2026-12-06, revisto 2026-12-09):
     # contents: write para commitar no branch do bot + pull-requests:
-    # write para abrir e mesclar a PR + actions: write para disparar
-    # os checks via workflow_dispatch (sem ela, o dispatch devolve
-    # 403 "Resource not accessible by integration"). Nada além disso.
+    # write para abrir e mesclar a PR. O actions: write (que existiu
+    # para disparar os checks via workflow_dispatch) foi removido em
+    # 09/12: o dispatch não serve para a PR (ver cabeçalho) e o job
+    # não precisa dessa permissão. Nada além disso.
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     steps:
       # SEM persist-credentials: false de propósito (exceção
       # documentada no THREAT-MODEL): o job termina com `git push`
@@ -107,36 +122,31 @@ jobs:
             echo "PR #$NUMBER criada: $URL"
             echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
           fi
-      - name: Aguardar checks e mesclar PR
+      - name: Tentar mesclar PR (ou deixar pronta para revisão)
         if: steps.pr.outputs.number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          BRANCH="bot/update-languages-card"
-          # Disparar os checks obrigatórios no branch do bot: PRs
-          # abertas pelo GITHUB_TOKEN NÃO disparam workflows (regra do
-          # GitHub — só workflow_dispatch e repository_dispatch
-          # escapam), então sem isso nenhum check apareceria na PR e o
-          # merge ficaria travado para sempre (foi o que aconteceu na
-          # primeira verificação: "no checks reported"). O dispatch
-          # cria runs cujos check runs caem no HEAD da PR, e a
-          # proteção avalia os checks pelo SHA do HEAD.
-          for wf in test.yml codeql.yml lockfile.yml scorecard.yml snake.yml; do
-            gh workflow run "$wf" --ref "$BRANCH"
-          done
-          # Esperar os checks aparecerem na PR (os dispatches levam
-          # segundos até o primeiro check ser registrado).
-          for i in $(seq 1 30); do
-            COUNT=$(gh pr checks "$PR_NUMBER" --json name --jq 'length' 2>/dev/null || echo 0)
-            if [ "$COUNT" -gt 0 ]; then break; fi
-            sleep 10
-          done
-          # --fail-fast: se qualquer check falhar, o job falha e a PR
-          # fica aberta para investigação — nada entra no main sem os
-          # checks obrigatórios verdes. O `gh pr merge` também só
-          # mescla se os checks obrigatórios estiverem satisfeitos.
-          gh pr checks "$PR_NUMBER" --watch --fail-fast
-          gh pr merge "$PR_NUMBER" --squash --delete-branch
-          echo "PR #$PR_NUMBER mesclada com squash."
+          # O merge só é tentado quando o GitHub considera a PR
+          # mesclável (mergeStateStatus CLEAN): checks obrigatórios
+          # verdes no rollup da PR. Como os checks da PR do bot
+          # dependem de aprovação (ver cabeçalho), o estado normal é
+          # BLOCKED — nesse caso o workflow NÃO falha: a PR fica
+          # aberta e pronta, e o merge é feito manualmente (um clique,
+          # com bypass) ou por um PAT. Falhar aqui só geraria uma run
+          # vermelha todo dia por um bloqueio conhecido e documentado.
+          STATE=$(gh api graphql -f query='
+            query($n: Int!) {
+              repository(owner: "ManoelVictorD", name: "ManoelVictorD") {
+                pullRequest(number: $n) { mergeStateStatus }
+              }
+            }' -F n="$PR_NUMBER" --jq '.data.repository.pullRequest.mergeStateStatus')
+          echo "mergeStateStatus da PR #$PR_NUMBER: $STATE"
+          if [ "$STATE" = "CLEAN" ]; then
+            gh pr merge "$PR_NUMBER" --squash --delete-branch
+            echo "PR #$PR_NUMBER mesclada com squash."
+          else
+            echo "PR #$PR_NUMBER não mesclável agora ($STATE): o card e o README estão prontos na PR; o merge aguarda revisão manual ou um PAT do Manoel (ver docs/THREAT-MODEL.md)."
+          fi
