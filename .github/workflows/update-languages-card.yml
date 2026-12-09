@@ -105,9 +105,20 @@ jobs:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          # Esperar os checks aparecerem na PR (os workflows disparam
-          # na criação da PR; há um atraso de segundos até o primeiro
-          # check ser registrado).
+          BRANCH="bot/update-languages-card"
+          # Disparar os checks obrigatórios no branch do bot: PRs
+          # abertas pelo GITHUB_TOKEN NÃO disparam workflows (regra do
+          # GitHub — só workflow_dispatch e repository_dispatch
+          # escapam), então sem isso nenhum check apareceria na PR e o
+          # merge ficaria travado para sempre (foi o que aconteceu na
+          # primeira verificação: "no checks reported"). O dispatch
+          # cria runs cujos check runs caem no HEAD da PR, e a
+          # proteção avalia os checks pelo SHA do HEAD.
+          for wf in test.yml codeql.yml lockfile.yml scorecard.yml snake.yml; do
+            gh workflow run "$wf" --ref "$BRANCH"
+          done
+          # Esperar os checks aparecerem na PR (os dispatches levam
+          # segundos até o primeiro check ser registrado).
           for i in $(seq 1 30); do
             COUNT=$(gh pr checks "$PR_NUMBER" --json name --jq 'length' 2>/dev/null || echo 0)
             if [ "$COUNT" -gt 0 ]; then break; fi

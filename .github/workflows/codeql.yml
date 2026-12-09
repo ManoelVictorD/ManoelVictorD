@@ -11,6 +11,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch: # o workflow do card dispara os checks por aqui (PR aberta pelo GITHUB_TOKEN não dispara workflows — regra do GitHub)
   schedule:
     - cron: '0 7 * * 1' # toda segunda, 07:00 UTC
 

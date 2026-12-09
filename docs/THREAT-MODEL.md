@@ -189,6 +189,18 @@ este repo — o que existe cobre o que há para cobrir:
   é aberta. Para a PR poder ser mesclada, `scorecard.yml` e
   `snake.yml` ganharam gatilho `pull_request` (só PR do próprio repo)
   — antes, os checks `Scorecard analysis` e `generate` nunca
-  reportariam numa PR. Verificação: execução manual via
-  `workflow_dispatch` após o push, com PR criada, checks verdes e
-  merge confirmado via API (ver relatório da auditoria).
+  reportariam numa PR. **Primeira verificação (09/12):** a execução
+  manual abriu a PR #9, mas o passo de espera falhou — "no checks
+  reported on the 'bot/update-languages-card' branch": PRs abertas
+  pelo `GITHUB_TOKEN` não disparam workflows (regra do GitHub — só
+  `workflow_dispatch` e `repository_dispatch` escapam), então nenhum
+  dos 6 checks obrigatórios jamais apareceria na PR. Correção da
+  correção: o workflow dispara os 5 workflows de checks (`test`,
+  `codeql`, `lockfile`, `scorecard`, `snake`) via `workflow_dispatch`
+  no branch do bot, e os 4 que não tinham o gatilho o ganharam
+  (`test.yml`, `codeql.yml`, `lockfile.yml`, `scorecard.yml` —
+  `snake.yml` já tinha). Mecanismo validado em 09/12 com dispatch
+  manual do `snake.yml` no branch do bot: o check `generate`
+  apareceu no HEAD da PR e passou. Verificação ponta a ponta (nova
+  execução do workflow, PR mesclada por ele mesmo) no relatório da
+  auditoria dupla 09/12.

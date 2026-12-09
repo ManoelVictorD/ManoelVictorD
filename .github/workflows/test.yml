@@ -8,6 +8,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch: # o workflow do card dispara os checks por aqui (PR aberta pelo GITHUB_TOKEN não dispara workflows — regra do GitHub)
 
 # Top-level vazio (deny-by-default, A23): o job só lê o conteúdo.
 permissions: {}
