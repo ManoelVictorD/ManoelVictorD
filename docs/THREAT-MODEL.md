@@ -15,7 +15,7 @@ vê.
 |---|---|
 | **Veracidade do README** (projetos, links, estatísticas) | É a porta de entrada profissional; conteúdo errado ou link trocado destrói confiança |
 | **Card de linguagens** (`top-languages.svg`, gerado por API) | Mostra a distribuição real de código; um SVG corrompido ou com dado errado é visível no perfil |
-| **GITHUB_TOKEN nos workflows** | O token do `github-actions[bot]` escreve no `main` (commit do card e do README) e no branch `output` (snake) — se vazar ou for mal usado, qualquer um com ele escreve no perfil |
+| **GITHUB_TOKEN nos workflows** | O token do `github-actions[bot]` escreve no branch do bot (`bot/update-languages-card`, commit do card e do README) e no branch `output` (snake); a entrada no `main` é só via PR mesclada após os status checks obrigatórios — se vazar ou for mal usado, qualquer um com ele escreve no perfil (via PR, ainda sob os checks) |
 | **Branch `output`** (SVG do snake) | O workflow publica ali; conteúdo trocado aparece no README como imagem |
 
 ## Atacantes e vetores
@@ -25,10 +25,10 @@ vê.
 | **Nome de linguagem hostil na API** (linguagem com `<`, `&`, `"` ou quebra de linha) | O `generate-languages-card.py` interpolava o nome direto no SVG (`<text>...{lang}</text>`): um nome malicioso quebra o XML ou injeta marcação — e SVG renderizado no navegador pode executar script | **Corrigido (2026-12-07, teste adversário A21):** o nome passa por `xml.sax.saxutils.escape()` antes de entrar no SVG. Os nomes vêm do Linguist (conjunto fechado), mas o código não confia nisso. Vetor verificado com linguagem fictícia hostil |
 | **Descrição de repositório hostil na API** (com `\|`, quebra de linha, `](url)` ou HTML) | O `generate-portfolio-section.py` interpolava a descrição direto na célula da tabela Markdown (`\| ... \| {desc} \|`): um `\|` quebra a tabela, uma quebra de linha quebra a linha, um `[texto](url)` injeta um link clicável na descrição | **Corrigido (2026-12-07, teste adversário A21):** a descrição e o nome passam por `_celula_segura()` antes de entrar na tabela (`\|` vira `\|` escapado, quebras de linha viram espaço, `[` vira `\[` — o GitHub renderiza `\[` como `[` literal). O link da API passa por `_link_seguro()` na fronteira (só `https://github.com/`, o resto cai no fallback do perfil). Os links curados (LinkedIn, Hotmart) são constantes do arquivo e não passam pelo validador — ver teste adversário |
 | **Resposta da API malformada ou hostil** (`languages_url` ausente, `nbytes` não numérico, `repos` não sendo lista) | O script quebra no meio e escreve arquivo parcial — ou não escreve nada | Fail-closed por desenho: qualquer exceção antes da escrita sai sem escrever (`SystemExit` / `return 1`); o SVG/README antigo permanece. `int(nbytes)` levanta `ValueError` em vez de escrever lixo |
-| **Token com permissão demais** (Scorecard `TokenPermissionsID` ×5) | Um workflow comprometido (ex.: action terceira) com token amplo escreve em mais lugares que o necessário | **Corrigido (2026-12-07):** top-level `permissions: {}` (deny-by-default) nos 4 workflows + permissões mínimas por job (`contents: read`, `security-events: write` só no CodeQL, `contents: write` só nos 2 jobs que commitam). Exceção documentada: o job `update` PRECISA de `contents: write` e de credencial persistida no checkout, porque ele mesmo faz `git push` do card e do README (ver zizmor abaixo) |
+| **Token com permissão demais** (Scorecard `TokenPermissionsID` ×5) | Um workflow comprometido (ex.: action terceira) com token amplo escreve em mais lugares que o necessário | **Corrigido (2026-12-07):** top-level `permissions: {}` (deny-by-default) nos 4 workflows + permissões mínimas por job (`contents: read`, `security-events: write` só no CodeQL, `contents: write` só nos 2 jobs que commitam). Exceção documentada: o job `update` PRECISA de `contents: write` e de credencial persistida no checkout, porque ele mesmo faz `git push` do branch do bot (ver zizmor abaixo); desde 09/12 ele também precisa de `pull-requests: write` para abrir e mesclar a PR |
 | **Workflow injection** (texto não confiável interpolado em `run:`) | Nenhum workflow interpola evento/PR em `run:` — verificado por grep: os únicos `${{ }}` são `github.repository_owner` (dado confiável, do próprio repo) e `secrets.GITHUB_TOKEN` em `env:` |
 | **Action terceira comprometida** (`Platane/snk`, `crazy-max/ghaction-github-pages`) | Código de terceiro roda com o token do job | Ambas fixadas por SHA completo (não por tag); `actions.lock` verificado no CI (A34); permissões mínimas por job limitam o estrago |
-| **Push direto no main sem CI** | Código sem revisão e sem checks entra no main | Branch protection no `main` com **status checks obrigatórios** (habilitado em 2026-12-07 — ver §A15): `CodeQL (Python)`, `Varredura de segredos (gitleaks)`, `Scorecard analysis`, `generate` (snake) e `Verificar actions.lock`. O job `update` NÃO é obrigatório: ele só roda quando `scripts/` muda, então nem todo push o tem — exigi-lo travaria pushes que não tocam nos scripts. `enforce_admins: false` — o dono (admin) mantém bypass para os pushes via API, que são o fluxo de publicação deste projeto; a proteção vale contra deleção/force-push e contra colaboradores não-admin |
+| **Push direto no main sem CI** | Código sem revisão e sem checks entra no main | Branch protection no `main` com **status checks obrigatórios** (habilitado em 2026-12-07 — ver §A15): `CodeQL (Python)`, `Varredura de segredos (gitleaks)`, `Scorecard analysis`, `generate` (snake) e `Verificar actions.lock`. **Desde 09/12 o próprio bot não empurra mais direto no main:** o push direto do job `update` foi rejeitado em 08/12 (run 48119393657, "6 of 6 required status checks are expected") e a entrega passou a ser via PR (`bot/update-languages-card` → merge com squash após todos os checks). O job `update` NÃO é obrigatório como check (ele só roda em agenda e quando `scripts/` muda, então nem todo push o tem) — mas o conteúdo que ele gera só entra no main depois dos 6 checks da PR. `enforce_admins: false` — o dono (admin) mantém bypass para os pushes via API, que são o fluxo de publicação deste projeto; a proteção vale contra deleção/force-push e contra colaboradores não-admin |
 | **Segredo vazado no repo** | Não há segredo no repo (só o `GITHUB_TOKEN` efêmero dos workflows) | Gitleaks com histórico completo no CI (bloqueante); push protection habilitado |
 
 ## OSSF Scorecard
@@ -38,16 +38,18 @@ vê.
   `CodeReviewID`, `CIIBestPracticesID`.
 - Após a correção desta passada (re-verificação após o push):
   - `TokenPermissionsID` ×5 — **corrigido** (permissões mínimas por
-    job + top-level vazio). A confirmação é a próxima execução do
-    Scorecard (semanal + a cada push no `main`).
-  - `LicenseID` — **corrigido** (`LICENSE` MIT na raiz).
+    job + top-level vazio). Confirmado fechado na verificação ao vivo
+    de 09/12 (não há mais alerta aberto desse tipo).
+  - `LicenseID` — **corrigido** (`LICENSE` MIT na raiz). Confirmado
+    fechado na verificação ao vivo de 09/12.
   - `FuzzingID` — **por desenho**: não há o que fuzzar (os scripts
     só leem JSON da API e escrevem texto; não há parser de entrada
     não confiável).
   - `CodeReviewID` — **por desenho**: repositório de um único
-    mantenedor; os commits dos workflows são do `github-actions[bot]`
-    e os pushes são diretos no `main` (a branch protection exige
-    status checks, não revisão por PR — não há segundo revisor).
+    mantenedor; desde 09/12 as mudanças do bot entram por PR (ver
+    §Correção da auditoria dupla — 2026-12-09), mas a PR é mesclada
+    automaticamente após os status checks — não há segundo revisor
+    humano, por decisão de automação do dono.
   - `CIIBestPracticesID` — **por desenho**: exige cadastro manual no
     OpenSSF Best Practices (badge). Processo externo, não defeito do
     código.
@@ -62,7 +64,14 @@ vê.
   `CodeQL (Python)`, `Varredura de segredos (gitleaks)`,
   `Scorecard analysis`, `generate`, `Verificar actions.lock`.
 - O job `update` fica fora da lista de propósito: ele só é
-  disparado quando `scripts/` muda.
+  disparado em agenda (todo dia 06:00 UTC) e quando `scripts/` muda.
+- 2026-12-09: `scorecard.yml` e `snake.yml` ganharam gatilho
+  `pull_request` (só para PR do próprio repositório — em PR de fork
+  o job é pulado, porque o token é somente leitura e o upload do
+  SARIF / o push para o branch `output` falharia). Sem isso, os
+  checks `Scorecard analysis` e `generate` nunca reportariam numa PR
+  e nenhuma PR poderia ser mesclada — o que travava a entrega do
+  card via PR (ver §Correção da auditoria dupla — 2026-12-09).
 
 ## zizmor (auditoria de workflows, A34)
 
@@ -73,11 +82,14 @@ vê.
     `persist-credentials: false` — **corrigido** em 3 dos 4
     workflows. **Exceção documentada:** o
     `update-languages-card.yml` PRECISA da credencial persistida: o
-    job termina com `git push` do card e do README usando o token do
+    job termina com `git push` do branch do bot usando o token do
     checkout. Sem persistência, o push falha com 403. O risco é
     aceito e limitado: o job só roda código do próprio repositório
     (2 scripts Python revisados), não há `upload-artifact` nem
-    action terceira no job, e o token tem só `contents: write`.
+    action terceira no job, e o token tem só `contents: write` +
+    `pull-requests: write`. Desde 09/12 o push vai para o branch do
+    bot, nunca direto no main — o risco é menor que antes (o main
+    só recebe o conteúdo depois dos status checks da PR).
 - Após as correções, nova execução do zizmor: **1 achado restante
   (a exceção documentada acima)**, 0 achado corrigível.
 
@@ -98,7 +110,8 @@ escapados no SVG · descrições sanitizadas na tabela Markdown ·
 permissões mínimas por job + top-level vazio · Gitleaks + CodeQL
 `security-extended` + Scorecard no CI · actions fixadas por SHA +
 `actions.lock` verificado no CI · branch protection com status
-checks obrigatórios · zizmor com só a exceção documentada.
+checks obrigatórios · entrega do card de linguagens via PR (desde
+09/12) · zizmor com só a exceção documentada.
 
 ## Correção da auditoria de baseline v2.3 — 2026-12-07
 
@@ -125,3 +138,57 @@ checks obrigatórios · zizmor com só a exceção documentada.
   há lista de materiais a gerar. O que existe de supply chain são as
   Actions (fixadas por SHA + `actions.lock`) e as 2 actions de
   terceiros (fixadas por SHA), cobertas pelo job `lockfile`.
+
+## Itens da baseline N/A neste repositório (auditoria dupla 09/12/2026)
+
+A passada 1 listou como gaps itens que não se aplicam a um repositório
+só de README + 2 scripts em stdlib. Não inventar CI completo para
+este repo — o que existe cobre o que há para cobrir:
+
+- **Sem `.github/workflows/ci.yml` — N/A:** não há um "CI" a
+  consolidar; os jobs vivem em workflows próprios por camada
+  (`test.yml`, `codeql.yml`, `lockfile.yml`, `scorecard.yml`,
+  `snake.yml`, `update-languages-card.yml`). Criar um `ci.yml` seria
+  só renomear arquivos.
+- **Sem auditoria de dependências (`npm audit` / dependency-review)
+  — N/A:** não há `package.json`, `requirements.txt` nem dependência
+  de pacote (os scripts são só stdlib). Não há manifesto para auditar
+  nem PR que toque em dependência. A supply chain que existe são as
+  Actions — fixadas por SHA e travadas pelo `actions.lock` (job
+  `lockfile`, bloqueante).
+- **Sem Trivy — N/A:** não há imagem Docker, não há dependência e
+  não há artefato publicado para varrer. O conteúdo do repositório já
+  é inventariado pela SBOM (job `sbom` em `test.yml`, Syft +
+  CycloneDX, artefato com retenção de 90 dias) — a nota de 07/12 que
+  dizia "SBOM N/A" está desatualizada: a SBOM existe e roda.
+- **Sem job de console (A39) — N/A:** não há site nem GitHub Pages
+  neste repo (a API devolve 404 para Pages). Não há console de
+  navegador a verificar.
+- **README com poucos marcadores pt-BR — falso positivo da métrica:**
+  verificado em 09/12 lendo o README inteiro (19.852 caracteres): o
+  conteúdo já é pt-BR do início ao fim (introdução, "Ecossistema",
+  "Portfólio de Inovação Selecionado", "Histórico de Contribuições",
+  "Conecte-se", "Próximos passos"); o contador da passada 1 mede só
+  os primeiros 4.000 caracteres, dominados por badges e HTML. Nenhuma
+  mudança feita — não há o que reforçar sem descaracterizar o perfil.
+
+## Correção da auditoria dupla — 2026-12-09
+
+- **Workflow `Atualizar card de linguagens e portfólio` com FAILURE
+  no HEAD `d370ec8` (run 48119393657, 08/12 17:31 UTC) — corrigido:**
+  os scripts rodaram bem (card gerado, README atualizado com 40
+  projetos), mas o `git push` final foi rejeitado pelo GitHub —
+  "GH006: Protected branch update failed ... 6 of 6 required status
+  checks are expected". Causa raiz: o main é protegido com status
+  checks obrigatórios e o `GITHUB_TOKEN` do bot não tem bypass, então
+  nenhum push direto do workflow passa mais. Correção: o workflow
+  agora entrega via PR — commita no branch `bot/update-languages-card`,
+  abre (ou atualiza) a PR, aguarda todos os checks com
+  `gh pr checks --watch --fail-fast` e mescla com squash
+  (`--delete-branch`); sem mudança no card nem no README, nenhuma PR
+  é aberta. Para a PR poder ser mesclada, `scorecard.yml` e
+  `snake.yml` ganharam gatilho `pull_request` (só PR do próprio repo)
+  — antes, os checks `Scorecard analysis` e `generate` nunca
+  reportariam numa PR. Verificação: execução manual via
+  `workflow_dispatch` após o push, com PR criada, checks verdes e
+  merge confirmado via API (ver relatório da auditoria).

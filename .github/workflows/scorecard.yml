@@ -3,6 +3,10 @@
 # repositório e a pontuação é acompanhada (meta: subir, nunca cair sem
 # motivo). Roda em push no main e semanalmente; envia o SARIF ao code
 # scanning do GitHub. Todas as Actions pinadas por SHA (A17).
+# 2026-12-09: roda também em PR do próprio repositório — o check
+# `Scorecard analysis` é obrigatório no main, então sem o gatilho de
+# PR nenhuma PR poderia ser mesclada (o workflow do card de linguagens
+# entrega via PR desde 09/12).
 name: Scorecard supply-chain security
 
 on:
@@ -10,6 +14,8 @@ on:
   schedule:
     - cron: '30 1 * * 6' # todo sábado, 01:30 UTC
   push:
+    branches: [ "main" ]
+  pull_request:
     branches: [ "main" ]
 
 # Top-level vazio (deny-by-default, A23): o job `analysis` já
@@ -20,6 +26,10 @@ permissions: {}
 jobs:
   analysis:
     name: Scorecard analysis
+    # Em PR de fork o token é somente leitura e o upload do SARIF
+    # falharia: em PR, só roda quando a PR é do próprio repositório
+    # (ou fora de PR).
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     permissions:
       security-events: write # para enviar o SARIF ao code scanning

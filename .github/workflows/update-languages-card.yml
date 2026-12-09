@@ -5,6 +5,17 @@ name: Atualizar card de linguagens e portfólio
 # Inovação Selecionado" do README (tabela com os projetos curados +
 # qualquer repositório público novo). Roda todo dia e quando os scripts
 # mudam. Sem serviço de terceiro: tudo vive no próprio repositório.
+#
+# ENTREGA VIA PR (2026-12-09, correção da auditoria dupla 09/12):
+# o push direto no main foi rejeitado em 08/12 (run 48119393657 —
+# "GH006: Protected branch update failed ... 6 of 6 required status
+# checks are expected"): o main é protegido com status checks
+# obrigatórios e o GITHUB_TOKEN não tem bypass. O workflow agora abre
+# uma PR do branch bot/update-languages-card, aguarda todos os checks
+# obrigatórios e mescla com squash — o card e o README só entram no
+# main depois de passar por CodeQL, gitleaks, teste adversário,
+# lockfile, Scorecard e snake, como qualquer outra mudança. Sem
+# mudança no card nem no README, nenhuma PR é aberta.
 on:
   schedule:
     - cron: '0 6 * * *' # todo dia 06:00 UTC (03:00 BRT)
@@ -16,23 +27,32 @@ on:
       - 'scripts/generate-portfolio-section.py'
 
 # Top-level vazio (deny-by-default, A23): o job `update` já declara
-# contents: write (precisa commitar o SVG e o README no main).
+# contents: write (precisa commitar o SVG e o README no branch do bot)
+# e pull-requests: write (precisa abrir e mesclar a PR).
 permissions: {}
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    # Permissão mínima, no nível do job (2026-12-06): contents: write
-    # é necessário porque o job commita o SVG e o README de volta no
-    # main. Nada além disso.
+    timeout-minutes: 30
+    # Uma execução por vez: duas execuções simultâneas disputariam o
+    # mesmo branch do bot e a mesma PR.
+    concurrency:
+      group: update-languages-card
+      cancel-in-progress: false
+    # Permissão mínima, no nível do job (2026-12-06, revisto 2026-12-09):
+    # contents: write para commitar no branch do bot + pull-requests:
+    # write para abrir e mesclar a PR. Nada além disso.
     permissions:
       contents: write
+      pull-requests: write
     steps:
       # SEM persist-credentials: false de propósito (exceção
       # documentada no THREAT-MODEL): o job termina com `git push`
-      # usando o token persistido do checkout. Sem ele, o push
-      # falha com 403.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 # zizmor: ignore[artipacked] credencial persistida intencional, exceção no THREAT-MODEL (o job faz `git push`)
+      # do branch do bot usando o token persistido do checkout. Sem
+      # ele, o push falha com 403. O push vai para o branch do bot,
+      # nunca direto no main (protegido).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 # zizmor: ignore[artipacked] credencial persistida intencional, exceção no THREAT-MODEL (o job faz `git push` do branch do bot)
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
@@ -44,10 +64,59 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/generate-portfolio-section.py
-      - name: Commit se houve mudança
+      - name: Abrir PR com as atualizações
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+          BRANCH="bot/update-languages-card"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add top-languages.svg README.md
-          git diff --cached --quiet || git commit -m "Atualiza card de linguagens e portfólio (automático)"
-          git push
+          if git diff --cached --quiet; then
+            echo "Sem mudanças no card nem no README; nenhuma PR."
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Atualiza card de linguagens e portfólio (automático)"
+          # O branch do bot é recriado a cada execução a partir do main
+          # atual: ele só contém commits gerados por este workflow, então
+          # recriar (e forçar o push com lease) nunca descarta trabalho
+          # de mais ninguém.
+          git checkout -B "$BRANCH"
+          git push --force-with-lease -u origin "$BRANCH"
+          EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "PR #$EXISTING já aberta; atualizada com o novo commit."
+            echo "number=$EXISTING" >> "$GITHUB_OUTPUT"
+          else
+            URL=$(gh pr create --base main --head "$BRANCH" \
+              --title "Atualiza card de linguagens e portfólio (automático)" \
+              --body "Regeneração automática do card de linguagens (top-languages.svg) e da seção Portfólio do README a partir da API pública do GitHub. Mesclada automaticamente após os status checks obrigatórios do main.")
+            NUMBER=${URL##*/}
+            echo "PR #$NUMBER criada: $URL"
+            echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Aguardar checks e mesclar PR
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          # Esperar os checks aparecerem na PR (os workflows disparam
+          # na criação da PR; há um atraso de segundos até o primeiro
+          # check ser registrado).
+          for i in $(seq 1 30); do
+            COUNT=$(gh pr checks "$PR_NUMBER" --json name --jq 'length' 2>/dev/null || echo 0)
+            if [ "$COUNT" -gt 0 ]; then break; fi
+            sleep 10
+          done
+          # --fail-fast: se qualquer check falhar, o job falha e a PR
+          # fica aberta para investigação — nada entra no main sem os
+          # checks obrigatórios verdes. O `gh pr merge` também só
+          # mescla se os checks obrigatórios estiverem satisfeitos.
+          gh pr checks "$PR_NUMBER" --watch --fail-fast
+          gh pr merge "$PR_NUMBER" --squash --delete-branch
+          echo "PR #$PR_NUMBER mesclada com squash."

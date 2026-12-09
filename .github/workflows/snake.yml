@@ -8,6 +8,8 @@ on:
   push:
     branches:
     - main
+  pull_request:
+    branches: [ main ]
 
 # Top-level vazio (deny-by-default, A23): o job `generate` já
 # declara contents: write (precisa publicar no branch `output`).
@@ -17,6 +19,12 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Em PR de fork o token é somente leitura e o push para o branch
+    # `output` falharia: em PR, só roda quando a PR é do próprio
+    # repositório (ou fora de PR). O check `generate` é obrigatório no
+    # main, então o workflow também precisa rodar em PR do próprio
+    # repo — senão nenhuma PR poderia ser mesclada.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     # Permissão mínima explícita (2026-12-06): o job precisa de
     # contents: write para publicar o SVG no branch `output`. Sem este
     # bloco, o token herdava as permissões padrão (mais amplas).
