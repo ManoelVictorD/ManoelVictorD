@@ -9,6 +9,9 @@ workflows:
         - 'gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e'
     '.github/workflows/lockfile.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+    '.github/workflows/pre-commit.yml':
+        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd'
     '.github/workflows/scorecard.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
@@ -31,6 +34,11 @@ workflows:
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
 dependencies:
+    'actions/cache@v4':
+        ref: 'v4'
+        commit: 'sha1-0057852bfaa89a56745cba8c7296529d2fc39830'
+        owner_id: 44036562
+        repo_id: 215566462
     'actions/checkout@11d5960a326750d5838078e36cf38b85af677262':
         ref: 'v4.4.0'
         commit: 'sha1-11d5960a326750d5838078e36cf38b85af677262'
@@ -86,6 +94,13 @@ dependencies:
         commit: 'sha1-d8f6715049803e982ee5ff501b6b9b7d5deeb09b'
         owner_id: 1659820
         repo_id: 279995113
+    'pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd':
+        ref: 'v3.0.1'
+        commit: 'sha1-2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd'
+        owner_id: 6943086
+        repo_id: 204199630
+        uses:
+            - 'actions/cache@v4'
     'trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71':
         ref: 'v3.100.1'
         commit: 'sha1-4ef51f69ca6347aaa76a5e64a87eac9c0c909f71'
