@@ -1,0 +1,28 @@
+# .gitleaks.toml — regras customizadas de detecção de segredos (baseline A1, v2.8).
+# Estende TODAS as regras padrão do Gitleaks (useDefault = true) e ADICIONA
+# padrões específicos do ecossistema dos projetos (Supabase, Mercado Pago).
+# NENHUMA allowlist neste arquivo: nada é excluído da detecção. Se um achado
+# for falso positivo, ele é documentado no THREAT-MODEL do repo — nunca
+# silenciado aqui sem motivo registrado.
+title = "ManoelVictorD — regras customizadas de segredos (A1)"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-service-role-key"
+description = "Supabase service_role key (formato sbp_ + 40 caracteres ou mais) — dá acesso total ao banco, nunca vai para o código"
+regex = '''sbp_[A-Za-z0-9]{40,}'''
+keywords = ["sbp_"]
+
+[[rules]]
+id = "mercadopago-access-token"
+description = "Mercado Pago access token de produção (APP_USR-...)"
+regex = '''APP_USR-[0-9]+-[0-9]+-[A-Za-z0-9_-]{16,}'''
+keywords = ["APP_USR-"]
+
+[[rules]]
+id = "mercadopago-test-token"
+description = "Mercado Pago access token de teste (TEST-...)"
+regex = '''TEST-[0-9]+-[0-9]+-[A-Za-z0-9_-]{16,}'''
+keywords = ["TEST-"]
