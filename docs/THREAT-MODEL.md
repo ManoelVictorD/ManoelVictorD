@@ -259,3 +259,8 @@ este repo — o que existe cobre o que há para cobrir:
   manual. Nenhuma credencial foi inventada; nenhum check obrigatório
   foi removido da proteção (o Scorecard continua medição, não portão
   — ver §OSSF Scorecard).
+
+## Canary token (A49) — plantado 11/12/2026
+
+- **URL:** https://canarytokens.com/terms/feedback/static/6xip811symwdziwcjj63li787/contact.php — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial): se a URL for acessada, um alerta vai para o e-mail de monitoramento.
+- **Nunca canary do tipo credencial:** tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.

@@ -49,7 +49,15 @@ def gerar_svg(top, total):
     ``"`` quebraria o SVG ou injetaria marcação (o SVG é renderizado
     no README). ``xml.sax.saxutils.escape`` escapa os 3 caracteres
     (``&`` vira ``&amp;`` etc.) — o texto exibido continua igual.
+
+    Defesa (passada 4, 11/12/2026 — A21): ``total <= 0`` dividia por
+    zero (o ``main`` já barra, mas a função não pode confiar no
+    chamador) e mais de 5 linhas estouravam a altura fixa do SVG
+    (``main`` corta em 5; aqui corta de novo).
     """
+    if total <= 0:
+        raise ValueError("gerar_svg: total de bytes precisa ser positivo")
+    top = list(top)[:5]
     rows = []
     y = 48
     for lang, nbytes in top:

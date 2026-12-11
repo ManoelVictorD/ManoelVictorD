@@ -1,0 +1,32 @@
+# A46 — fuzzing em CI (Atheris) (baseline v2.10).
+# O harness fica em fuzz/fuzz_gerar_svg.py e alimenta bytes arbitrários no
+# gerador do card de linguagens (nomes vindos da API do GitHub). O job
+# FALHA se o fuzzer encontrar crash ou hang. O corpus fica em fuzz/corpus/.
+name: fuzz
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 8 * * 0'
+# A23 — permissões mínimas no nível do workflow (Scorecard TokenPermissions):
+# o token padrão é somente leitura; as escritas vivem nos jobs que precisam.
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install atheris==3.1.0
+      - run: python fuzz/fuzz_gerar_svg.py -runs=5000 -seed=1
