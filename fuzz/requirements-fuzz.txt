@@ -1,0 +1,5 @@
+# Dependências do fuzz (A46) com hash pinado — Scorecard PinnedDependencies.
+# Gerado a partir de https://pypi.org/pypi/atheris/3.1.0/json (wheel cp312,
+# manylinux_2_17, sem dependências transitivas — requires_dist: null).
+# Uso: pip install --require-hashes -r fuzz/requirements-fuzz.txt
+atheris==3.1.0 --hash=sha256:ec5e11f21a4c197fe91f7aea2b2de88e623c73a21fc07b105ac6329a1588457b

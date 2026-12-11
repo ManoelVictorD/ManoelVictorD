@@ -26,7 +26,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: |
-          python -m pip install --upgrade pip
-          pip install atheris==3.1.0
+      # Atheris pinado por hash (Scorecard PinnedDependencies #13/#14,
+      # 11/12/2026): `pip install atheris==3.1.0` sem --hash e o upgrade
+      # solto do pip eram comandos não-pinados. O requirements tem o hash
+      # do wheel cp312 (PyPI) e o atheris não tem dependências transitivas.
+      - run: pip install --require-hashes -r fuzz/requirements-fuzz.txt
       - run: python fuzz/fuzz_gerar_svg.py -runs=5000 -seed=1
