@@ -40,6 +40,19 @@ vê.
   - `TokenPermissionsID` ×5 — **corrigido** (permissões mínimas por
     job + top-level vazio). Confirmado fechado na verificação ao vivo
     de 09/12 (não há mais alerta aberto desse tipo).
+  - `TokenPermissionsID` — **novo lote, Scorecard v5.2.1 (10/12/2026,
+    re-auditoria 11/12/2026, passada 2):** 3 alertas novos. #11
+    (`pre-commit.yml`, sem `permissions:` de nível superior) —
+    **corrigido nesta passada** (top-level `permissions: contents: read`
+    adicionado). #10 (`update-languages-card.yml:66`) e #1
+    (`snake.yml:32`), ambos “jobLevel `contents` permission set to
+    `write`”, score 9 — **por desenho, sem correção possível sem quebrar
+    a função:** os dois jobs PRECISAM de `contents: write` (o `generate`
+    publica o SVG no branch `output`; o `update` commita o card de
+    linguagens) e o top-level já é `permissions: {}` (deny-by-default) —
+    o mínimo privilégio já está aplicado; o Scorecard penaliza qualquer
+    `write` em job, mesmo mínimo e necessário. Alertas deixados abertos
+    (não dispensados) com este registro.
   - `LicenseID` — **corrigido** (`LICENSE` MIT na raiz). Confirmado
     fechado na verificação ao vivo de 09/12.
   - `FuzzingID` — **por desenho**: não há o que fuzzar (os scripts
