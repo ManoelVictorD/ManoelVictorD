@@ -5,6 +5,7 @@ Sem dependências externas (só stdlib). Roda no GitHub Actions diariamente.
 Se a API falhar, sai com erro SEM escrever o arquivo (o SVG antigo fica).
 """
 import json
+import math
 import os
 import urllib.request
 from xml.sax.saxutils import escape as escape_xml
@@ -34,6 +35,11 @@ TRACK = "#44475a"
 
 
 def api_get(url, token):
+    # O token só sai para a API oficial: `languages_url` vem da resposta
+    # da API e, sem esta trava, uma resposta adulterada apontaria o
+    # Authorization para um host qualquer.
+    if not str(url).startswith("https://api.github.com/"):
+        raise ValueError(f"api_get: URL fora da API do GitHub recusada: {url!r}")
     req = urllib.request.Request(url, headers={"User-Agent": "manoelvictord-languages-card"})
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -55,16 +61,28 @@ def gerar_svg(top, total):
     chamador) e mais de 5 linhas estouravam a altura fixa do SVG
     (``main`` corta em 5; aqui corta de novo).
     """
-    if total <= 0:
-        raise ValueError("gerar_svg: total de bytes precisa ser positivo")
+    # total inf/NaN passava pelo `<= 0` (comparação com NaN é falsa) e
+    # gerava barra de largura absurda; nbytes negativo/maior que o
+    # total idem. Tudo é travado em valores finitos e na faixa 0–100%.
+    if not isinstance(total, (int, float)) or not math.isfinite(total) or total <= 0:
+        raise ValueError("gerar_svg: total de bytes precisa ser positivo e finito")
     top = list(top)[:5]
     rows = []
     y = 48
     for lang, nbytes in top:
+        if not isinstance(nbytes, (int, float)) or not math.isfinite(nbytes):
+            nbytes = 0
+        nbytes = max(0, min(nbytes, total))
         pct = 100.0 * nbytes / total
         color = LANG_COLORS.get(lang, DEFAULT_COLOR)
         bar_w = round(300 * pct / 100.0)
-        lang_seguro = escape_xml(lang)
+        # Nome: texto, sem caracteres de controle inválidos em XML
+        # (NUL/ESC quebravam o SVG) e cortado para caber no card.
+        lang_texto = "".join(
+            c for c in str(lang)
+            if c in "\t\n\r" or ord(c) >= 0x20
+        )[:30]
+        lang_seguro = escape_xml(lang_texto)
         rows.append(
             f'  <circle cx="26" cy="{y - 4}" r="5" fill="{color}"/>'
             f'<text x="38" y="{y}" fill="{TITLE}" font-size="12">{lang_seguro}</text>'
@@ -87,13 +105,22 @@ def gerar_svg(top, total):
 def main():
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     repos = api_get(f"https://api.github.com/users/{USER}/repos?per_page=100", token)
+    if not isinstance(repos, list):
+        raise SystemExit("Resposta inesperada da API (lista de repos). Nada foi alterado.")
     totals = {}
     for repo in repos:
-        if repo.get("fork"):
+        if not isinstance(repo, dict) or repo.get("fork"):
             continue
-        langs = api_get(repo["languages_url"], token)
+        langs = api_get(repo.get("languages_url", ""), token)
+        if not isinstance(langs, dict):
+            continue
         for lang, nbytes in langs.items():
-            totals[lang] = totals.get(lang, 0) + int(nbytes)
+            try:
+                valor = int(nbytes)
+            except (TypeError, ValueError):
+                continue
+            if valor > 0:
+                totals[str(lang)] = totals.get(str(lang), 0) + valor
     total = sum(totals.values())
     if total == 0:
         raise SystemExit("Nenhum byte de código encontrado.")

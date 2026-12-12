@@ -56,14 +56,23 @@ def _celula_segura(texto):
     escapado (``\\[`` — o GitHub renderiza ``\\[`` como ``[``
     literal, então o texto exibido continua o mesmo).
     """
-    return (
+    limpo = (
         str(texto or "")
         .replace("\r\n", " ")
         .replace("\r", " ")
         .replace("\n", " ")
+        # Marcadores da seção: uma descrição com o marcador de fim
+        # encerrava a seção mais cedo e a rodada seguinte APAGAVA tudo
+        # o que vinha depois no README. O comentário HTML é quebrado.
+        .replace("<!--", "< !--")
+        # HTML cru (<img onerror=...>) vira texto: o GitHub até sanitiza,
+        # mas a célula não pode carregar marcação de quem descreveu o repo.
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
         .replace("|", "\\|")
         .replace("[", "\\[")
     )
+    return limpo
 
 
 def _link_seguro(link):
@@ -75,7 +84,34 @@ def _link_seguro(link):
     link = str(link or "").strip()
     if not link.startswith("https://github.com/"):
         return "https://github.com/ManoelVictorD"
-    if any(c in link for c in (" ", ")", "]", '"', "'")):
+    # `|` quebra a tabela, `\` escapa o caractere seguinte e controle
+    # (incl. quebra de linha) quebra a linha da tabela.
+    if any(c in link for c in (" ", ")", "]", '"', "'", "|", "\\", "<", ">", "`")):
+        return "https://github.com/ManoelVictorD"
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in link):
+        return "https://github.com/ManoelVictorD"
+    return link
+
+
+def _link_tabela_seguro(link):
+    """Validação do link na montagem da tabela (defesa em profundidade).
+
+    As linhas curadas apontam para fora do GitHub (LinkedIn, Hotmart),
+    então aqui a regra é: só https, sem userinfo e sem nenhum caractere
+    que quebre a sintaxe `[nome](link)` ou a tabela. Quem chamar
+    `montar_tabela` com `javascript:...` não injeta link clicável —
+    antes, a validação dependia 100% do chamador.
+    """
+    link = str(link or "").strip()
+    if not link.startswith("https://"):
+        return "https://github.com/ManoelVictorD"
+    resto = link[len("https://"):]
+    host = resto.split("/", 1)[0]
+    if not host or "@" in host or "." not in host:
+        return "https://github.com/ManoelVictorD"
+    if any(c in link for c in (" ", ")", "]", '"', "'", "|", "\\", "<", ">", "`")):
+        return "https://github.com/ManoelVictorD"
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in link):
         return "https://github.com/ManoelVictorD"
     return link
 
@@ -89,12 +125,16 @@ def montar_tabela(rows):
     """
     table = ["| Projeto | Descrição |", "|---|---|"]
     for name, link, desc in rows:
-        table.append(f"| [{_celula_segura(name)}]({link}) | {_celula_segura(desc)} |")
+        table.append(
+            f"| [{_celula_segura(name)}]({_link_tabela_seguro(link)}) | {_celula_segura(desc)} |"
+        )
     return "\n".join([START] + table + [END])
 
 
 def prettify(name):
-    return " ".join(w.capitalize() for w in name.replace("_", "-").split("-") if w)
+    return " ".join(
+        w.capitalize() for w in str(name or "").replace("_", "-").split("-") if w
+    )
 
 
 def fetch_repos():
@@ -149,8 +189,8 @@ def main():
     except FileNotFoundError:
         print(f"ERRO: {readme} não encontrado.", file=sys.stderr)
         return 1
-    if START not in text or END not in text:
-        print(f"ERRO: marcadores {START} / {END} não encontrados no README.", file=sys.stderr)
+    if START not in text or END not in text or text.index(END) < text.index(START):
+        print(f"ERRO: marcadores {START} / {END} não encontrados (ou fora de ordem) no README.", file=sys.stderr)
         return 1
     before, rest = text.split(START, 1)
     _, after = rest.split(END, 1)

@@ -11,6 +11,7 @@ Só stdlib (unittest) — o workflow test.yml roda sem dependências.
 Uso: python3 -m unittest discover -s tests -v
 """
 
+import math
 import os
 import sys
 import unittest
@@ -102,7 +103,9 @@ class TestSecaoDePortfolio(unittest.TestCase):
             secao.count("[imagem](http://evil/x.png)"),
             secao.count("\\[imagem](http://evil/x.png)"),
         )
-        self.assertIn("<script>alert(1)</script>", secao)  # texto literal, não marcação
+        # HTML da descrição sai escapado como texto, nunca marcação crua.
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", secao)
+        self.assertNotIn("<script>alert(1)</script>", secao)
 
     def test_link_hostil_cai_no_fallback_do_perfil(self):
         hostis = [
@@ -141,6 +144,68 @@ class TestPrettify(unittest.TestCase):
         # prettify só capitaliza palavras; o sanitize acontece na tabela.
         self.assertEqual(portfolio.prettify("meu-bot-de-trading"), "Meu Bot De Trading")
         self.assertEqual(portfolio.prettify("a|b"), "A|b")
+
+
+
+class TestRegressaoAuditoria1212(unittest.TestCase):
+    """Frente 3 grupo C: vetores que quebravam na auditoria de 12/12."""
+
+    def test_svg_total_e_bytes_nao_finitos(self):
+        for total in (math.inf, math.nan, 0, -1):
+            with self.assertRaises(ValueError):
+                card.gerar_svg([("Python", 10)], total)
+        # nbytes fora da faixa é travado: largura 0..300, pct 0..100.
+        svg = card.gerar_svg([("Python", -500), ("Go", 10**9), ("Rust", math.nan)], 100)
+        raiz = ET.fromstring(svg)
+        textos = [el.text for el in raiz.iter("{http://www.w3.org/2000/svg}text")]
+        self.assertIn("0.0%", textos)
+        self.assertIn("100.0%", textos)
+        self.assertNotIn("-500.0%", textos)
+
+    def test_svg_controle_e_nome_longo(self):
+        svg = card.gerar_svg([("Py\x00thon\x1b[31m", 50), ("X" * 500, 50)], 100)
+        ET.fromstring(svg)  # XML válido: sem NUL/ESC
+        self.assertNotIn("\x00", svg)
+        self.assertNotIn("\x1b", svg)
+        self.assertLess(len(svg), 2000)
+
+    def test_celula_marcador_end_e_html(self):
+        celula = portfolio._celula_segura("x <!-- PORTFOLIO:END --> y")
+        self.assertNotIn("<!-- PORTFOLIO:END -->", celula)
+        self.assertNotIn("<img", portfolio._celula_segura("<img src=x onerror=alert(1)>"))
+        # Segunda rodada não apaga o que vem depois da seção.
+        secao = portfolio.montar_tabela(
+            [("n", "https://github.com/a/b", "x <!-- PORTFOLIO:END --> resto")]
+        )
+        readme = "ANTES\n" + secao + "\nDEPOIS IMPORTANTE\n"
+        _before, rest = readme.split(portfolio.START, 1)
+        _meio, after = rest.split(portfolio.END, 1)
+        self.assertIn("DEPOIS IMPORTANTE", after)
+
+    def test_link_pipe_barra_e_controle(self):
+        for link in (
+            "https://github.com/a|b",
+            "https://github.com/a\\b",
+            "https://github.com/a\x01b",
+        ):
+            self.assertEqual(
+                portfolio._link_seguro(link), "https://github.com/ManoelVictorD"
+            )
+
+    def test_montar_tabela_valida_o_proprio_link(self):
+        secao = portfolio.montar_tabela([("n", "javascript:alert(1)", "d")])
+        self.assertNotIn("javascript:", secao)
+        secao = portfolio.montar_tabela(
+            [("n", "https://user@evil.example/x", "d")]
+        )
+        self.assertNotIn("evil.example", secao)
+
+    def test_prettify_none(self):
+        self.assertEqual(portfolio.prettify(None), "")
+
+    def test_api_get_recusa_host_fora_da_api(self):
+        with self.assertRaises(ValueError):
+            card.api_get("https://evil.example/repos", "token-fake")
 
 
 if __name__ == "__main__":
