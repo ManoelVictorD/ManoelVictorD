@@ -25,6 +25,7 @@ jobs:
   codeql:
     name: CodeQL (Python)
     runs-on: ubuntu-latest
+    timeout-minutes: 30 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -49,6 +50,7 @@ jobs:
     # gitleaks no CI — só CodeQL. Varre o histórico completo a cada
     # push/PR e falha se encontrar qualquer segredo.
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:

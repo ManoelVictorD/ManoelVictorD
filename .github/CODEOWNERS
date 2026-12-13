@@ -1,0 +1,4 @@
+# CODEOWNERS — quem revisa o quê.
+# Os workflows são superfície de segurança (baseline A34): qualquer
+# mudança em .github/workflows/ passa pelo dono do repositório.
+/.github/workflows/ @ManoelVictorD
