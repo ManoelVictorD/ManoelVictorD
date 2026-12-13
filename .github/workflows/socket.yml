@@ -1,0 +1,31 @@
+# A47 — Socket Firewall Free: bloqueia pacote malicioso antes de instalar
+# (baseline). Caminho gratuito, sem conta e sem token (mode: firewall-free).
+# O único install deste repo é o do fuzz (atheris pinado com hashes).
+name: socket
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  socket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall-free
+      - run: sfw pip install --require-hashes -r fuzz/requirements-fuzz.txt
