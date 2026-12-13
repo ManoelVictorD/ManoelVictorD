@@ -1,0 +1,41 @@
+# Trava automatizada do canário (baseline A49/A56, v2.15 — ordem Manoel 13/12/2026).
+# Falha se a URL https do canário não constar no README e no THREAT-MODEL.
+# Verificação por leitura dos arquivos — a URL do canário NUNCA é acessada.
+name: Trava do canário (A49)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary-trava:
+    name: Canário A49 no README e no THREAT-MODEL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Conferir URL https do canário (leitura de arquivo, sem acessar a URL)
+        run: |
+          falhou=0
+          for arquivo in README.md THREAT-MODEL.md; do
+            if [ ! -f "$arquivo" ]; then
+              echo "::error::$arquivo não existe — canário A49 não plantado"
+              falhou=1
+            elif ! grep -Eq 'https://[^[:space:])"<>]*canarytokens' "$arquivo"; then
+              echo "::error::URL https do canário ausente em $arquivo (baseline A49)"
+              falhou=1
+            else
+              echo "OK: URL https do canário presente em $arquivo"
+            fi
+          done
+          exit $falhou

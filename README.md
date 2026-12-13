@@ -208,3 +208,9 @@
   dos workflows — `checkout`, `setup-python`, `ghaction-github-pages`).
 - Manter o Scorecard acompanhado (workflow `scorecard.yml`, roda em push
   e semanalmente; a pontuação está no code scanning do repositório).
+
+## Canário de detecção (A49)
+
+Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/tags/rncomxgf18enpnmmfozd8adiq/index.html
+
+Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
