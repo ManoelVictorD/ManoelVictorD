@@ -34,6 +34,35 @@ MUTED = "#6272a4"
 TRACK = "#44475a"
 
 
+class _RedirectSemVazarToken(urllib.request.HTTPRedirectHandler):
+    """Redirect não leva o Authorization para outro host (auditoria
+    14/12/2026, needs_validation catálogo 6/9): o urllib segue redirect
+    mantendo os headers; se a API (ou uma resposta adulterada) redirecionar
+    para fora de api.github.com — ou rebaixar https para http — o token
+    é removido da requisição redirecionada."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        novo = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if novo is None:
+            return None
+        from urllib.parse import urlparse
+
+        origem = urlparse(req.full_url)
+        destino = urlparse(newurl)
+        if origem.hostname != destino.hostname or (
+            origem.scheme == "https" and destino.scheme != "https"
+        ):
+            novo.headers = {
+                k: v for k, v in novo.headers.items() if k.lower() != "authorization"
+            }
+            novo.unredirected_hdrs = {
+                k: v
+                for k, v in novo.unredirected_hdrs.items()
+                if k.lower() != "authorization"
+            }
+        return novo
+
+
 def api_get(url, token):
     # O token só sai para a API oficial: `languages_url` vem da resposta
     # da API e, sem esta trava, uma resposta adulterada apontaria o
@@ -43,7 +72,8 @@ def api_get(url, token):
     req = urllib.request.Request(url, headers={"User-Agent": "manoelvictord-languages-card"})
     if token:
         req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    opener = urllib.request.build_opener(_RedirectSemVazarToken())
+    with opener.open(req, timeout=30) as resp:
         return json.load(resp)
 
 
@@ -102,11 +132,34 @@ def gerar_svg(top, total):
     )
 
 
+def fetch_repos(token, buscar=None):
+    """Todos os repos públicos, paginando (auditoria 14/12/2026): sem
+    paginação o card ficava silenciosamente incompleto ao passar de 100
+    repos. Mesmo padrão de generate-portfolio-section.py: páginas de 100
+    até uma página curta, teto de segurança de 50 páginas (5.000 repos)."""
+    buscar = buscar or api_get
+    repos = []
+    page = 1
+    while page <= 50:
+        url = (
+            f"https://api.github.com/users/{USER}/repos"
+            f"?per_page=100&type=public&page={page}"
+        )
+        pagina = buscar(url, token)
+        if not isinstance(pagina, list):
+            raise SystemExit(
+                "Resposta inesperada da API (lista de repos). Nada foi alterado."
+            )
+        repos.extend(pagina)
+        if len(pagina) < 100:
+            break
+        page += 1
+    return repos
+
+
 def main():
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    repos = api_get(f"https://api.github.com/users/{USER}/repos?per_page=100", token)
-    if not isinstance(repos, list):
-        raise SystemExit("Resposta inesperada da API (lista de repos). Nada foi alterado.")
+    repos = fetch_repos(token)
     totals = {}
     for repo in repos:
         if not isinstance(repo, dict) or repo.get("fork"):

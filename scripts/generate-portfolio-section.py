@@ -45,6 +45,35 @@ FALLBACK_DESC = {
 }
 
 
+class _RedirectSemVazarToken(urllib.request.HTTPRedirectHandler):
+    """Redirect não leva o Authorization para outro host (auditoria
+    14/12/2026, needs_validation catálogo 6/9): o urllib segue redirect
+    mantendo os headers; se a API (ou uma resposta adulterada) redirecionar
+    para fora de api.github.com — ou rebaixar https para http — o token
+    é removido da requisição redirecionada."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        novo = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if novo is None:
+            return None
+        from urllib.parse import urlparse
+
+        origem = urlparse(req.full_url)
+        destino = urlparse(newurl)
+        if origem.hostname != destino.hostname or (
+            origem.scheme == "https" and destino.scheme != "https"
+        ):
+            novo.headers = {
+                k: v for k, v in novo.headers.items() if k.lower() != "authorization"
+            }
+            novo.unredirected_hdrs = {
+                k: v
+                for k, v in novo.unredirected_hdrs.items()
+                if k.lower() != "authorization"
+            }
+        return novo
+
+
 def _celula_segura(texto):
     """Higieniza um valor para uma célula da tabela Markdown.
 
@@ -153,7 +182,8 @@ def fetch_repos():
         token = os.environ.get("GITHUB_TOKEN")
         if token:
             req.add_header("Authorization", f"Bearer {token}")
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        opener = urllib.request.build_opener(_RedirectSemVazarToken())
+        with opener.open(req, timeout=30) as resp:
             page_repos = json.load(resp)
         repos.extend(page_repos)
         if len(page_repos) < 100:

@@ -208,5 +208,59 @@ class TestRegressaoAuditoria1212(unittest.TestCase):
             card.api_get("https://evil.example/repos", "token-fake")
 
 
+class TestAuditoria1412BlocoA(unittest.TestCase):
+    """Regressões 14/12/2026: paginação do card e redirect sem token."""
+
+    def test_card_pagina_alem_de_100_repos(self):
+        chamadas = []
+
+        def buscar(url, token):
+            chamadas.append(url)
+            if url.endswith("page=1"):
+                return [{"name": f"r{i}"} for i in range(100)]
+            return [{"name": "r100"}, {"name": "r101"}]
+
+        repos = card.fetch_repos("token-fake", buscar=buscar)
+        self.assertEqual(len(repos), 102)
+        self.assertEqual(len(chamadas), 2)
+        self.assertIn("page=2", chamadas[1])
+
+    def test_card_resposta_nao_lista_aborta(self):
+        with self.assertRaises(SystemExit):
+            card.fetch_repos("token-fake", buscar=lambda url, token: {"erro": 1})
+
+    def test_redirect_para_outro_host_remove_authorization(self):
+        import urllib.request
+
+        for modulo in (card, portfolio):
+            handler = modulo._RedirectSemVazarToken()
+            req = urllib.request.Request("https://api.github.com/users/x/repos")
+            req.add_header("Authorization", "Bearer token-fake")
+            novo = handler.redirect_request(
+                req, None, 302, "Found", {}, "https://evil.example/rouba"
+            )
+            self.assertNotIn(
+                "authorization", {k.lower() for k in novo.headers}, modulo.__name__
+            )
+            # Mesmo host https: o header permanece (fluxo normal da API).
+            req2 = urllib.request.Request("https://api.github.com/users/x/repos")
+            req2.add_header("Authorization", "Bearer token-fake")
+            novo2 = handler.redirect_request(
+                req2, None, 302, "Found", {}, "https://api.github.com/repos/1"
+            )
+            self.assertIn(
+                "authorization", {k.lower() for k in novo2.headers}, modulo.__name__
+            )
+            # Downgrade https->http no mesmo host também remove.
+            req3 = urllib.request.Request("https://api.github.com/users/x/repos")
+            req3.add_header("Authorization", "Bearer token-fake")
+            novo3 = handler.redirect_request(
+                req3, None, 302, "Found", {}, "http://api.github.com/repos/1"
+            )
+            self.assertNotIn(
+                "authorization", {k.lower() for k in novo3.headers}, modulo.__name__
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

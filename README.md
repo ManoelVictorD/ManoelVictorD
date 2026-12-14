@@ -214,3 +214,6 @@
 Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/tags/rncomxgf18enpnmmfozd8adiq/index.html
 
 Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

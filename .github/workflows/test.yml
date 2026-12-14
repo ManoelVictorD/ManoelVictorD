@@ -26,10 +26,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python 3.12
+      - name: Setup Python 3.12.16
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.12.16"
 
       - name: Rodar teste adversário
         run: python3 -m unittest discover -s tests -v
@@ -104,3 +104,27 @@ jobs:
         uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
         with:
           fail-on-severity: high
+
+  pip-audit:
+    name: Auditoria da dependência de fuzz (pip-audit, A2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Python 3.12.16
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+
+      # Bloqueante (sem continue-on-error): atheris com hash prova
+      # integridade, não ausência de CVE conhecido (A2/A4, 14/12/2026).
+      - name: pip-audit em fuzz/requirements-fuzz.txt
+        run: |
+          pipx install pip-audit==2.10.1
+          pip-audit --strict -r fuzz/requirements-fuzz.txt

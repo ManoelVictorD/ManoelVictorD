@@ -6,3 +6,11 @@ updates:
       default-days: 7
     schedule:
       interval: "weekly"
+  # A2 (auditoria 14/12/2026): a única dependência Python (atheris, fuzz)
+  # também é vigiada — hash pinado prova integridade, não ausência de CVE.
+  - package-ecosystem: "pip"
+    directory: "/fuzz"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
