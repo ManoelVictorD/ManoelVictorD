@@ -124,7 +124,13 @@ jobs:
 
       # Bloqueante (sem continue-on-error): atheris com hash prova
       # integridade, não ausência de CVE conhecido (A2/A4, 14/12/2026).
+      # --python explícito (14/12): o pipx pré-instalado do runner usa o
+      # Python dele (3.14), não o do setup-python acima; o pip-audit
+      # resolvia o wheel cp314 do atheris e o hash pinado (wheel cp312,
+      # única plataforma suportada — todos os workflows pinam 3.12.16)
+      # não batia. Com o venv do pip-audit em 3.12, a resolução mira o
+      # mesmo wheel que o fuzz instala com --require-hashes.
       - name: pip-audit em fuzz/requirements-fuzz.txt
         run: |
-          pipx install pip-audit==2.10.1
+          pipx install --python "$(command -v python3)" pip-audit==2.10.1
           pip-audit --strict -r fuzz/requirements-fuzz.txt
