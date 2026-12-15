@@ -13,9 +13,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Contrato/API | evidência | schema/validação de entrada testados na suíte |
 | Sistema | evidência | fluxo completo exercitado pela suíte |
 | E2E/UI | N/A | sem interface web |
-| Acessibilidade | evidência | axe/Lighthouse no CI |
+| Acessibilidade | N/A | sem interface web publicada (perfil/README + SVG gerado; E2E/Visual já N/A pela mesma superfície) |
 | Visual/regressão | N/A | sem interface web |
-| Performance | evidência | orçamento/benchmark medido |
+| Performance | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23); evidência genérica removida na auditoria quíntupla 15/12/2026 (A65) |
 | Carga | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Estresse | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Soak | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
@@ -30,13 +30,13 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Mutação | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Property-based | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Snapshot | N/A | saídas determinísticas cobertas por unidade/contrato |
-| Compatibilidade | evidência | matriz de versões no CI |
+| Compatibilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23); evidência genérica removida na auditoria quíntupla 15/12/2026 (A65) |
 | Dispositivo | N/A | sem hardware nem interface touch |
 | Responsivo | N/A | sem interface web |
 | Offline/PWA | N/A | sem PWA nem site publicado |
 | Migração/dados | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Backup/restore | evidência | backup/restore documentado e testado |
-| Caos/resiliência | evidência | timeout/retry/fail-closed testados (A10/A22) |
+| Backup/restore | N/A | sem dados persistentes do usuário (superfície inexistente; THREAT-MODEL já registrava N/A) |
+| Caos/resiliência | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23); evidência genérica removida na auditoria quíntupla 15/12/2026 (A65) |
 | Observabilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Aceitação/UAT | evidência | critérios e demo no README; revisão do Manoel pós-publicação |
 | Regressão | evidência | suíte completa a cada push/PR no CI |
@@ -47,4 +47,4 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
 | Firmware/HIL | N/A | sem firmware/hardware |
 
-GAPs abertos nesta data: Carga, Estresse, Soak, Spike, Pentest, Mutação, Property-based, Migração/dados, Observabilidade, Smoke/sanidade, i18n.
+GAPs abertos nesta data (dono Pôti, prazo 2026-12-21): Performance, Carga, Estresse, Soak, Spike, Pentest, Mutação, Property-based, Compatibilidade, Migração/dados, Caos/resiliência, Observabilidade, Smoke/sanidade, i18n.

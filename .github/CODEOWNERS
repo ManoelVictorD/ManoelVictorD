@@ -2,3 +2,8 @@
 # Os workflows são superfície de segurança (baseline A34): qualquer
 # mudança em .github/workflows/ passa pelo dono do repositório.
 /.github/workflows/ @ManoelVictorD
+# Configuração de agente/IDE também exige revisão do mantenedor (baseline A70).
+/.claude/ @ManoelVictorD
+/.gemini/ @ManoelVictorD
+/.cursor/ @ManoelVictorD
+/.vscode/ @ManoelVictorD
