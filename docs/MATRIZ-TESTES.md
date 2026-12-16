@@ -13,9 +13,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Contrato/API | evidência | schema/validação de entrada testados na suíte |
 | Sistema | evidência | fluxo completo exercitado pela suíte |
 | E2E/UI | N/A | sem interface web |
-| Acessibilidade | N/A | sem interface web publicada (perfil/README + SVG gerado; E2E/Visual já N/A pela mesma superfície) |
+| Acessibilidade | evidência | SVG com role=img/title/desc + teste (16/12); sem UI interativa |
 | Visual/regressão | N/A | sem interface web |
-| Performance | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23); evidência genérica removida na auditoria quíntupla 15/12/2026 (A65) |
+| Performance | evidência | orçamento em tests/test_elevacao.py (geradores, 16/12) |
 | Carga | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Estresse | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Soak | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
@@ -27,8 +27,8 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Secret scan | evidência | Gitleaks + TruffleHog bloqueantes (A1/A42/A51) |
 | Fuzz | evidência | fuzz de parsers/entradas no CI (A46) |
 | Pentest | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Mutação | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Property-based | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Mutação | evidência | scripts/mutation_check.py — 5 mutantes nomeados mortos, job cobertura-mutacao no CI (16/12) |
+| Property-based | evidência | testes com semente fixa em tests/test_elevacao.py (16/12) |
 | Snapshot | N/A | saídas determinísticas cobertas por unidade/contrato |
 | Compatibilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23); evidência genérica removida na auditoria quíntupla 15/12/2026 (A65) |
 | Dispositivo | N/A | sem hardware nem interface touch |
@@ -40,11 +40,11 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Observabilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Aceitação/UAT | evidência | critérios e demo no README; revisão do Manoel pós-publicação |
 | Regressão | evidência | suíte completa a cada push/PR no CI |
-| Smoke/sanidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Smoke/sanidade | evidência | smoke de marcadores/canário em tests/test_elevacao.py (16/12) |
 | Exploratório | evidência | sessão exploratória da auditoria quíntupla 14/12/2026 (frentes 1–5, cético A54) |
 | i18n | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Usabilidade | N/A | sem interface de usuário final |
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
 | Firmware/HIL | N/A | sem firmware/hardware |
 
-GAPs abertos nesta data (dono Pôti, prazo 2026-12-21): Performance, Carga, Estresse, Soak, Spike, Pentest, Mutação, Property-based, Compatibilidade, Migração/dados, Caos/resiliência, Observabilidade, Smoke/sanidade, i18n.
+Elevação 16/12/2026: Performance, Mutação, Property-based, Smoke e Acessibilidade (SVG) fechados com evidência automatizada; coverage threshold 80% (medido 86%) bloqueante no CI. GAPs restantes (dono Pôti, prazo 2026-12-21): Carga, Estresse, Soak, Spike, Pentest, Compatibilidade, Migração/dados, Caos/resiliência, Observabilidade, i18n — vários são de superfície de servidor/carga inexistente neste repo de perfil e serão reclassificados N/A justificado ou evidência na re-verificação, nunca por improbabilidade.

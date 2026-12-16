@@ -98,6 +98,7 @@ def gerar_svg(top, total):
         raise ValueError("gerar_svg: total de bytes precisa ser positivo e finito")
     top = list(top)[:5]
     rows = []
+    desc_partes = []
     y = 48
     for lang, nbytes in top:
         if not isinstance(nbytes, (int, float)) or not math.isfinite(nbytes):
@@ -113,6 +114,7 @@ def gerar_svg(top, total):
             if c in "\t\n\r" or ord(c) >= 0x20
         )[:30]
         lang_seguro = escape_xml(lang_texto)
+        desc_partes.append(f"{lang_texto}: {pct:.1f}%")
         rows.append(
             f'  <circle cx="26" cy="{y - 4}" r="5" fill="{color}"/>'
             f'<text x="38" y="{y}" fill="{TITLE}" font-size="12">{lang_seguro}</text>'
@@ -122,7 +124,9 @@ def gerar_svg(top, total):
         )
         y += 26
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200" viewBox="0 0 340 200">'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200" viewBox="0 0 340 200" role="img" aria-labelledby="titulo-card desc-card">'
+        "<title id=\"titulo-card\">Top Languages by Code</title>"
+        f'<desc id="desc-card">{escape_xml("; ".join(desc_partes) or "sem dados")}</desc>'
         "<style>* { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Sans-Serif }</style>"
         f'<rect x="1" y="1" width="338" height="198" rx="5" fill="{BG}" stroke="{BORDER}"/>'
         f'<text x="20" y="26" fill="{TITLE}" font-size="13" font-weight="bold">Top Languages by Code</text>'
