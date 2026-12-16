@@ -115,12 +115,24 @@ jobs:
             echo "PR #$EXISTING já aberta; atualizada com o novo commit."
             echo "number=$EXISTING" >> "$GITHUB_OUTPUT"
           else
-            URL=$(gh pr create --base main --head "$BRANCH" \
+            # Elevação 16/12: a configuração do repo pode proibir o
+            # Actions de criar PRs ("GitHub Actions is not permitted to
+            # create or approve pull requests" — provado em run
+            # 49789135118). Isso é decisão de segurança do dono, não
+            # falha do gerador: o branch do bot já está atualizado e
+            # pronto para PR manual; avisar alto, sem run vermelha
+            # diária por bloqueio conhecido e documentado.
+            if URL=$(gh pr create --base main --head "$BRANCH" \
               --title "Atualiza card de linguagens e portfólio (automático)" \
-              --body "Regeneração automática do card de linguagens (top-languages.svg) e da seção Portfólio do README a partir da API pública do GitHub. Mesclada automaticamente após os status checks obrigatórios do main.")
-            NUMBER=${URL##*/}
-            echo "PR #$NUMBER criada: $URL"
-            echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+              --body "Regeneração automática do card de linguagens (top-languages.svg) e da seção Portfólio do README a partir da API pública do GitHub. Mesclada automaticamente após os status checks obrigatórios do main." 2>/tmp/pr-create.err); then
+              NUMBER=${URL##*/}
+              echo "PR #$NUMBER criada: $URL"
+              echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+            else
+              cat /tmp/pr-create.err
+              echo "::warning::Actions sem permissão de criar PR neste repo; card/README atualizados no branch $BRANCH, aguardando PR manual ou PAT (ver docs/THREAT-MODEL.md)."
+              echo "number=" >> "$GITHUB_OUTPUT"
+            fi
           fi
       - name: Tentar mesclar PR (ou deixar pronta para revisão)
         if: steps.pr.outputs.number != ''
