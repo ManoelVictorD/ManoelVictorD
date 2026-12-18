@@ -10,6 +10,9 @@ on:
     - main
   pull_request:
     branches: [ main ]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Top-level vazio (deny-by-default, A23): o job `generate` já
 # declara contents: write (precisa publicar no branch `output`).

@@ -9,6 +9,9 @@ on:
     branches: [main]
   schedule:
     - cron: '0 8 * * 0'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 # A23 — permissões mínimas no nível do workflow (Scorecard TokenPermissions):
 # o token padrão é somente leitura; as escritas vivem nos jobs que precisam.
 permissions:

@@ -287,3 +287,9 @@ Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alar
 
 
 Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
+
+## Como usar
+
+Veja os comandos e exemplos nas seções acima e em `docs/`; a suíte de testes documenta o comportamento esperado.
+
+Testes: rode a suíte do repositório antes de qualquer mudança (comando no `package.json`/CI). Contribuição: veja `CONTRIBUTING.md`.

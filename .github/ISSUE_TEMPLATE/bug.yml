@@ -1,0 +1,15 @@
+name: Bug
+description: Algo não funciona como documentado
+labels: [bug]
+body:
+  - type: textarea
+    id: o-que
+    attributes: {label: O que aconteceu, description: Comportamento observado x esperado}
+    validations: {required: true}
+  - type: textarea
+    id: reproduzir
+    attributes: {label: Como reproduzir, description: Passos mínimos, sem dados pessoais nem segredos}
+    validations: {required: true}
+  - type: input
+    id: ambiente
+    attributes: {label: Ambiente, description: SO, navegador/runtime e versão}

@@ -18,6 +18,9 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch: # o workflow do card dispara os checks por aqui (PR aberta pelo GITHUB_TOKEN não dispara workflows — regra do GitHub)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Top-level vazio (deny-by-default, A23): o job `analysis` já
 # declara as quatro permissões que usa (security-events, actions,

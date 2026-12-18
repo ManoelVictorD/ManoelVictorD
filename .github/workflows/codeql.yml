@@ -14,6 +14,9 @@ on:
   workflow_dispatch: # o workflow do card dispara os checks por aqui (PR aberta pelo GITHUB_TOKEN não dispara workflows — regra do GitHub)
   schedule:
     - cron: '0 7 * * 1' # toda segunda, 07:00 UTC
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Top-level vazio (deny-by-default, A23): cada job declara só o que
 # usa — o codeql (contents: read + security-events: write) e o

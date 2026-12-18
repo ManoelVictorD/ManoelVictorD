@@ -1,0 +1,12 @@
+name: Melhoria
+description: Proposta de refinamento ou funcionalidade
+labels: [enhancement]
+body:
+  - type: textarea
+    id: dor
+    attributes: {label: Qual dor resolve, description: Problema real, quem sente, com que frequência}
+    validations: {required: true}
+  - type: textarea
+    id: proposta
+    attributes: {label: Proposta, description: O que muda e como saberemos que funcionou}
+    validations: {required: true}
