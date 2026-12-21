@@ -8,6 +8,7 @@ import json
 import math
 import os
 import urllib.request
+from typing import Any, Callable
 from xml.sax.saxutils import escape as escape_xml
 
 USER = "ManoelVictorD"
@@ -41,7 +42,7 @@ class _RedirectSemVazarToken(urllib.request.HTTPRedirectHandler):
     para fora de api.github.com — ou rebaixar https para http — o token
     é removido da requisição redirecionada."""
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
         novo = super().redirect_request(req, fp, code, msg, headers, newurl)
         if novo is None:
             return None
@@ -63,13 +64,14 @@ class _RedirectSemVazarToken(urllib.request.HTTPRedirectHandler):
         return novo
 
 
-def api_get(url, token):
+def api_get(url: str, token: str | None) -> Any:
     # O token só sai para a API oficial: `languages_url` vem da resposta
     # da API e, sem esta trava, uma resposta adulterada apontaria o
     # Authorization para um host qualquer.
     if not str(url).startswith("https://api.github.com/"):
         raise ValueError(f"api_get: URL fora da API do GitHub recusada: {url!r}")
-    req = urllib.request.Request(url, headers={"User-Agent": "manoelvictord-languages-card"})
+    # S310: a URL ja passou pela allowlist https://api.github.com/ acima.
+    req = urllib.request.Request(url, headers={"User-Agent": "manoelvictord-languages-card"})  # noqa: S310
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     opener = urllib.request.build_opener(_RedirectSemVazarToken())
@@ -77,7 +79,7 @@ def api_get(url, token):
         return json.load(resp)
 
 
-def gerar_svg(top, total):
+def gerar_svg(top: list[tuple[Any, Any]], total: float) -> str:
     """Monta o SVG do card a partir de [(linguagem, bytes)].
 
     O nome da linguagem vem da API do GitHub (linguist) e é
@@ -136,7 +138,7 @@ def gerar_svg(top, total):
     )
 
 
-def fetch_repos(token, buscar=None):
+def fetch_repos(token: str | None, buscar: Callable[[str, str | None], Any] | None = None) -> list[Any]:
     """Todos os repos públicos, paginando (auditoria 14/12/2026): sem
     paginação o card ficava silenciosamente incompleto ao passar de 100
     repos. Mesmo padrão de generate-portfolio-section.py: páginas de 100
@@ -161,10 +163,10 @@ def fetch_repos(token, buscar=None):
     return repos
 
 
-def main():
+def main() -> None:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     repos = fetch_repos(token)
-    totals = {}
+    totals: dict[str, int] = {}
     for repo in repos:
         if not isinstance(repo, dict) or repo.get("fork"):
             continue

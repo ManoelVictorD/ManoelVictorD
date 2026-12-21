@@ -12,6 +12,8 @@ import json
 import os
 import sys
 import urllib.request
+from collections.abc import Iterable
+from typing import Any
 
 USERNAME = "ManoelVictorD"
 START = "<!-- PORTFOLIO:START -->"
@@ -52,7 +54,7 @@ class _RedirectSemVazarToken(urllib.request.HTTPRedirectHandler):
     para fora de api.github.com — ou rebaixar https para http — o token
     é removido da requisição redirecionada."""
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
         novo = super().redirect_request(req, fp, code, msg, headers, newurl)
         if novo is None:
             return None
@@ -74,7 +76,7 @@ class _RedirectSemVazarToken(urllib.request.HTTPRedirectHandler):
         return novo
 
 
-def _celula_segura(texto):
+def _celula_segura(texto: Any) -> str:
     """Higieniza um valor para uma célula da tabela Markdown.
 
     A descrição (e o nome) do repositório vêm da API do GitHub e são
@@ -104,7 +106,7 @@ def _celula_segura(texto):
     return limpo
 
 
-def _link_seguro(link):
+def _link_seguro(link: Any) -> str:
     """O link do repositório vem da API (o GitHub sempre gera
     ``https://github.com/...``). Se vier qualquer outra coisa —
     esquema estranho, espaço, ``)`` que quebraria a sintaxe
@@ -122,7 +124,7 @@ def _link_seguro(link):
     return link
 
 
-def _link_tabela_seguro(link):
+def _link_tabela_seguro(link: Any) -> str:
     """Validação do link na montagem da tabela (defesa em profundidade).
 
     As linhas curadas apontam para fora do GitHub (LinkedIn, Hotmart),
@@ -145,7 +147,7 @@ def _link_tabela_seguro(link):
     return link
 
 
-def montar_tabela(rows):
+def montar_tabela(rows: Iterable[tuple[Any, Any, Any]]) -> str:
     """Monta a seção do portfólio (marcadores + tabela Markdown).
 
     Os links das linhas curadas são constantes do arquivo (confiáveis);
@@ -160,13 +162,13 @@ def montar_tabela(rows):
     return "\n".join([START] + table + [END])
 
 
-def prettify(name):
+def prettify(name: Any) -> str:
     return " ".join(
         w.capitalize() for w in str(name or "").replace("_", "-").split("-") if w
     )
 
 
-def fetch_repos():
+def fetch_repos() -> list[Any]:
     # Paginação: a API devolve no máximo 100 itens por página. Percorre
     # todas as páginas (page=1, 2, ...) até uma página trazer menos de
     # 100 itens — assim nenhum repositório público fica de fora da
@@ -177,7 +179,8 @@ def fetch_repos():
     while page <= 50:
         url = (f"https://api.github.com/users/{USERNAME}/repos"
                f"?per_page=100&type=public&page={page}")
-        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
+        # S310: URL montada aqui, sempre https://api.github.com/.
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",  # noqa: S310
                                                   "User-Agent": "portfolio-section-generator"})
         token = os.environ.get("GITHUB_TOKEN")
         if token:
@@ -192,7 +195,7 @@ def fetch_repos():
     return repos
 
 
-def main():
+def main() -> int:
     readme = sys.argv[1] if len(sys.argv) > 1 else "README.md"
     try:
         repos = fetch_repos()

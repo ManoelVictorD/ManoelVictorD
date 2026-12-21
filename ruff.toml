@@ -1,0 +1,8 @@
+# Lint Python (ESP-17, 2026-12-21): regras de erro, higiene e seguranca
+# que reprovam no CI. Mesmo molde dos demais repositorios Python.
+line-length = 120
+[lint]
+select = ["E9", "F", "B", "S", "UP"]
+ignore = ["S101", "S104"]
+[lint.per-file-ignores]
+"tests/*" = ["S"]

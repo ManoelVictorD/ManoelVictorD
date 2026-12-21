@@ -39,15 +39,16 @@ MUTANTES = [
 ]
 
 
-def rodar_suite(diretorio):
-    proc = subprocess.run(
+def rodar_suite(diretorio: str) -> bool:
+    # S603: argv fixo com o interpretador atual, sem entrada externa.
+    proc = subprocess.run(  # noqa: S603
         [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
         cwd=diretorio, capture_output=True, text=True, timeout=300,
     )
     return proc.returncode == 0
 
 
-def main():
+def main() -> int:
     vivos = []
     for arquivo, original, mutado, descricao in MUTANTES:
         with tempfile.TemporaryDirectory() as tmp:

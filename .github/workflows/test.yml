@@ -37,6 +37,32 @@ jobs:
       - name: Rodar teste adversário
         run: python3 -m unittest discover -s tests -v
 
+  lint-type:
+    name: Lint e type dos scripts (ruff + mypy, ESP-17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Setup Python 3.12.16
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      # Gate executavel que reprova (ESP-17, 2026-12-21): ruff com as
+      # regras de ruff.toml sobre scripts e testes, mypy com
+      # disallow_untyped_defs (mypy.ini) sobre os scripts. Versoes
+      # fixadas, mesmo padrao dos demais jobs deste workflow.
+      - name: Ruff (lint) e mypy (type)
+        run: |
+          pipx install --python "$(command -v python3)" ruff==0.12.3
+          pipx install --python "$(command -v python3)" mypy==1.20.2
+          ruff check scripts tests
+          mypy scripts
+
   zizmor:
     name: Zizmor (auditoria dos workflows)
     runs-on: ubuntu-latest

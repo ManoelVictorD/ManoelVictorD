@@ -13,7 +13,6 @@ Uso: python3 -m unittest discover -s tests -v
 
 import math
 import os
-import sys
 import unittest
 import xml.etree.ElementTree as ET
 
