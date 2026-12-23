@@ -40,7 +40,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Observabilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Aceitação/UAT | evidência | critérios e demo no README; revisão do Manoel pós-publicação |
 | Regressão | evidência | suíte completa a cada push/PR no CI |
-| Smoke/sanidade | evidência | smoke de marcadores/canário em tests/test_elevacao.py (16/12) |
+| Smoke/sanidade | evidência | smoke de marcadores e ausência de bastidor na vitrine em tests/test_elevacao.py (16/12) |
 | Exploratório | evidência | sessão exploratória da auditoria quíntupla 14/12/2026 (frentes 1–5, cético A54) |
 | i18n | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Usabilidade | N/A | sem interface de usuário final |

@@ -9,7 +9,7 @@ descrito no README. Sem persona inventada além do uso documentado.
 ## Métrica de sucesso
 A tarefa principal conclui sem erro e sem vazamento: suíte verde,
 console limpo, demonstração abrindo e fluxo principal executável de
-ponta a ponta por um usuário novo seguindo o "Como usar".
+ponta a ponta por um usuário novo seguindo `docs/MANUTENCAO.md`.
 
 ## Critérios de aceite
 - Fluxo principal funciona como documentado, com estados de erro claros.

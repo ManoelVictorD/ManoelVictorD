@@ -7,7 +7,7 @@ do código.
 ## Antes de abrir PR
 
 1. Rode a suíte completa e o lint/typecheck do repositório (veja
-   "Como usar" no README) — tudo verde, sem exceção.
+   `docs/MANUTENCAO.md`) — tudo verde, sem exceção.
 2. Mudança de comportamento vem com teste que falha antes e passa depois.
 3. Nada de segredo, credencial ou dado pessoal em código, teste ou log.
 4. Dependência nova só gratuita, com licença compatível e justificativa

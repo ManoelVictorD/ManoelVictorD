@@ -1,5 +1,5 @@
 """ESP-17/18 (2026-12-21): gate lint/type no CI, exemplo executavel
-no README e vereditos ESP-15 a ESP-21 registrados. Regressao da
+na documentacao de manutencao e vereditos ESP-15 a ESP-21 registrados. Regressao da
 varredura semanal que reprovou os dois departamentos neste repo.
 """
 import os
@@ -25,8 +25,8 @@ class TestEsp17LintType(unittest.TestCase):
 
 
 class TestEsp18Documentacao(unittest.TestCase):
-    def test_readme_tem_exemplo_executavel(self):
-        readme = _ler("README.md")
+    def test_manutencao_tem_exemplo_executavel(self):
+        readme = _ler("docs/MANUTENCAO.md")
         self.assertIn("python3 -m unittest discover -s tests", readme)
         self.assertIn("ruff check scripts tests", readme)
         self.assertIn("python3 scripts/generate-portfolio-section.py README.md", readme)

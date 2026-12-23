@@ -1,12 +1,10 @@
 # THREAT-MODEL — ManoelVictorD
 
-Modelo de ameaças deste repositório (baseline de segurança, seção 1 — vale para todos os projetos). Superfícies e controles detalhados seguem a baseline `seguranca-baseline-projetos.md` do programa; este arquivo registra o tripwire de detecção do repositório.
+Modelo de ameaças deste repositório (baseline de segurança, seção 1 — vale para todos os projetos). Superfícies e controles detalhados seguem a baseline `seguranca-baseline-projetos.md` do programa; controles internos de detecção não são descritos na superfície pública.
 
-## Canário de detecção (A49)
+## Detecção
 
-Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/tags/rncomxgf18enpnmmfozd8adiq/index.html
-
-Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
+Controles de detecção são mantidos fora da superfície pública deste repositório. Nenhum identificador de controle interno é publicado aqui.
 
 ## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026, revisada em 14/12/2026 (frente 1, bloco A)
 
@@ -37,7 +35,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 5 | XSS | aplicável | Prevenção: o SVG do card escapa nome de linguagem com xml.sax.saxutils.escape e remove controles inválidos em XML; README não interpola HTML cru da API. Detecção: parse XML no teste. Teste/evidência: test_nome_hostil_e_escapado_e_o_svg_continua_valido. |
 | 6 | SSRF | aplicável | Prevenção: `api_get` só aceita prefixo https://api.github.com/ (languages_url adulterada é recusada) e `_RedirectSemVazarToken` remove o Authorization em redirect para outro host ou downgrade https→http, nos dois scripts. Detecção: teste de regressão do handler. Teste/evidência: test_api_get_recusa_host_fora_da_api e test_redirect_para_outro_host_remove_authorization (14/12/2026). |
 | 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
-| 8 | Phishing/deepfake IA (humano) | aplicável | Prevenção: nenhum canal pede credencial fora do GitHub; SECURITY.md define relato privado e o perfil não distribui binário. Detecção: canário A49 nominal neste arquivo e no README (tripwire). Teste/evidência: canary-trava.yml em push/PR. |
+| 8 | Phishing/deepfake IA (humano) | aplicável | Prevenção: nenhum canal pede credencial fora do GitHub; SECURITY.md define relato privado e o perfil não distribui binário. Detecção: controles internos fora da superfície pública. Teste/evidência: trava de superfície pública em push/PR. |
 | 9 | Segredo vazado | aplicável | Prevenção: token só via secrets do Actions, nunca no código; permissões top-level `{}` e mínimas por job; persist-credentials: false nos checkouts de leitura. Detecção: Gitleaks + TruffleHog (secret-scan.yml, codeql.yml) e push protection. Teste/evidência: secret-scan agendado e pre-commit com gitleaks (.gitleaks.toml useDefault). |
 | 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 11 | Desserialização/upload/path traversal | N/A | superfície inexistente: sem upload nem desserialização de arquivo de terceiro; scripts leem JSON da API e escrevem caminho fixo do repo — nunca por improbabilidade |
@@ -49,7 +47,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
 | 19 | CI/CD poisoning/PPE | aplicável | Prevenção: sem pull_request_target; actions por SHA + actions.lock; permissões mínimas; escrita só via PR do update-languages-card.yml. Detecção: zizmor (test.yml), Scorecard (scorecard.yml), lockfile.yml. Teste/evidência: job zizmor e verificação do lockfile em PR. |
-| 20 | Conta bot/GitHub roubada | aplicável | Prevenção: escrita no repo só por PR revisável; CODEOWNERS define dono; token do workflow com contents/pull-requests write só no job update. Detecção: canário A49 e alertas de secret scanning. Teste/evidência: docs/INCIDENT-RESPONSE.md com rotação/revogação e tabletop registrado. |
+| 20 | Conta bot/GitHub roubada | aplicável | Prevenção: escrita no repo só por PR revisável; CODEOWNERS define dono; token do workflow com contents/pull-requests write só no job update. Detecção: controles internos fora da superfície pública. Teste/evidência: docs/INCIDENT-RESPONSE.md com rotação/revogação e tabletop registrado. |
 | 21 | KEV sem patch | aplicável | Prevenção: atheris pinado com hash e auditado; actions atualizadas via Dependabot com cooldown de 7 dias. Detecção: pip-audit --strict em fuzz/requirements-fuzz.txt (test.yml), Dependabot pip+actions, KEV×inventário registrado acima. Teste/evidência: job pip-audit bloqueante (14/12/2026). |
 | 22 | Container/K8s privilegiado | N/A | superfície inexistente neste repo (docker/k8s) — nunca por improbabilidade |
 | 23 | Cloud IAM/rede exposta | N/A | superfície inexistente neste repo (cloud/k8s) — nunca por improbabilidade |
@@ -57,11 +55,11 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 25 | Mobile storage/pinning | N/A | superfície inexistente neste repo (mobile) — nunca por improbabilidade |
 | 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
 | 27 | Insider/offboarding | aplicável | Prevenção: mantenedor único declarado em CODEOWNERS; mudança sensível exige PR, não push direto do bot. Detecção: histórico Git completo e Scorecard. Teste/evidência: revisão do PR gerado pelo workflow do card antes do merge. |
-| 28 | Físico: tela/dispositivo | aplicável | Prevenção: nenhum segredo local é necessário para rodar os scripts (token só no CI); tela exposta não revela credencial. Detecção: canário A49 como tripwire de acesso indevido ao repo. Teste/evidência: docs/INCIDENT-RESPONSE.md (revogar token e sessões). |
+| 28 | Físico: tela/dispositivo | aplicável | Prevenção: nenhum segredo local é necessário para rodar os scripts (token só no CI); tela exposta não revela credencial. Detecção: controles internos fora da superfície pública. Teste/evidência: docs/INCIDENT-RESPONSE.md (revogar token e sessões). |
 | 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente: só dados públicos do próprio perfil via API; sem coleta nem tratamento de dado pessoal de terceiros — nunca por improbabilidade |
 | 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
 | 31 | Race/TOCTOU | aplicável | Prevenção: concurrency group update-languages-card com cancel-in-progress: false serializa as atualizações do card/README. Detecção: PR duplicada/conflitante aparece para revisão humana. Teste/evidência: declaração de concurrency em update-languages-card.yml conferida na auditoria 14/12/2026. |
-| 32 | DNS takeover/email spoof | aplicável | Prevenção: sem domínio próprio nem e-mail do projeto — perfil e Pages no domínio do GitHub, sem DNS para sequestrar. Detecção: canário A49 e alertas do GitHub. Teste/evidência: ausência de CNAME/domínio customizado no repo. |
+| 32 | DNS takeover/email spoof | aplicável | Prevenção: sem domínio próprio nem e-mail do projeto — perfil e Pages no domínio do GitHub, sem DNS para sequestrar. Detecção: controles internos fora da superfície pública. Teste/evidência: ausência de CNAME/domínio customizado no repo. |
 | 33 | Localhost/dev server exposto | N/A | superfície inexistente neste repo (backend/desktop/web) — nunca por improbabilidade |
 | 34 | Extensão editor/navegador maliciosa | aplicável | Prevenção: scripts rodam em CI limpo, não dependem de extensão de editor/navegador; pre-commit pinado. Detecção: CodeQL e zizmor sobre o que entra no repo. Teste/evidência: pre-commit.yml executando os hooks em PR. |
 | 35 | Malware que chama LLM/agente atacante | aplicável | Prevenção: nenhum agente/LLM executa código deste repo; entrada da API é dado escapado, nunca instrução. Detecção: testes adversariais com payload em descrição de repo. Teste/evidência: tests/test_adversario.py. |

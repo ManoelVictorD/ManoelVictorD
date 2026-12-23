@@ -182,7 +182,7 @@ este repo — o que existe cobre o que há para cobrir:
   verificado em 09/12 lendo o README inteiro (19.852 caracteres): o
   conteúdo já é pt-BR do início ao fim (introdução, "Ecossistema",
   "Portfólio de Inovação Selecionado", "Histórico de Contribuições",
-  "Conecte-se", "Próximos passos"); o contador da passada 1 mede só
+  "Conecte-se"); o contador da passada 1 mede só
   os primeiros 4.000 caracteres, dominados por badges e HTML. Nenhuma
   mudança feita — não há o que reforçar sem descaracterizar o perfil.
 
@@ -260,7 +260,6 @@ este repo — o que existe cobre o que há para cobrir:
   foi removido da proteção (o Scorecard continua medição, não portão
   — ver §OSSF Scorecard).
 
-## Canary token (A49) — plantado 11/12/2026
+## Detecção
 
-- **URL:** https://canarytokens.com/terms/feedback/static/6xip811symwdziwcjj63li787/contact.php — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial): se a URL for acessada, um alerta vai para o e-mail de monitoramento.
-- **Nunca canary do tipo credencial:** tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.
+Controles de detecção são mantidos fora da superfície pública. Identificadores internos não são publicados neste repositório.

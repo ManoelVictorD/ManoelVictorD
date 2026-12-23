@@ -270,49 +270,7 @@
   
 </div>
 
+
 ---
 
-### 📋 Próximos passos
-
-- Avaliar e mesclar os PRs abertos do Dependabot (atualizações das Actions
-  dos workflows — `checkout`, `setup-python`, `ghaction-github-pages`).
-- Manter o Scorecard acompanhado (workflow `scorecard.yml`, roda em push
-  e semanalmente; a pontuação está no code scanning do repositório).
-
-## Canário de detecção (A49)
-
-Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/tags/rncomxgf18enpnmmfozd8adiq/index.html
-
-Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
-
-
-Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
-
-## Como usar
-
-Este repositório é o perfil: o README acima e os cards são gerados
-pelos scripts em `scripts/` (só biblioteca padrão do Python 3.12, sem
-dependências para instalar). Exemplo executável, a partir da raiz do
-repositório clonado:
-
-```bash
-# 1. Suíte de testes (não precisa de rede nem de token)
-python3 -m unittest discover -s tests
-# Saída esperada: Ran 34 tests ... OK
-
-# 2. Lint e type dos scripts, o mesmo gate do CI
-pipx install ruff==0.12.3 && ruff check scripts tests
-pipx install mypy==1.20.2 && mypy scripts
-# Saída esperada: All checks passed! / Success: no issues found
-
-# 3. Regenerar a seção de projetos deste README via API do GitHub
-#    (GITHUB_TOKEN é opcional, só eleva o limite da API; sem rede o
-#    script sai com erro e não altera o README)
-python3 scripts/generate-portfolio-section.py README.md
-
-# 4. Regenerar o card de linguagens (top-languages.svg)
-python3 scripts/generate-languages-card.py
-```
-
-Contribuição: veja `CONTRIBUTING.md`. Vereditos por disciplina em
-`docs/ESPECIALISTAS.md`.
+<p align="center"><sub>Documentação de manutenção: <a href="docs/MANUTENCAO.md">docs/MANUTENCAO.md</a> · Segurança: <a href="SECURITY.md">SECURITY.md</a></sub></p>

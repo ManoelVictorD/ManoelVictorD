@@ -1,0 +1,43 @@
+# Trava de superfície pública do perfil (2026-12-23).
+# Falha se bastidor operacional ou identificador de controle interno
+# voltar à vitrine ou aos documentos públicos. Nenhuma URL de controle
+# interno é acessada; a verificação é só leitura de arquivo.
+name: Trava de superfície pública
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  superficie-publica:
+    name: Vitrine sem bastidor operacional
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Conferir ausência de bastidor na superfície pública
+        run: |
+          falhou=0
+          for arquivo in README.md THREAT-MODEL.md docs/THREAT-MODEL.md; do
+            if grep -Eiq 'canarytokens|Próximos passos|## Como usar' "$arquivo"; then
+              echo "::error::bastidor operacional presente em $arquivo"
+              falhou=1
+            else
+              echo "OK: $arquivo sem bastidor operacional"
+            fi
+          done
+          test -f docs/MANUTENCAO.md || { echo "::error::docs/MANUTENCAO.md ausente"; falhou=1; }
+          exit $falhou

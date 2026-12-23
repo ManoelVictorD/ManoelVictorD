@@ -101,12 +101,14 @@ class TestPerformanceSmokeFrescor(unittest.TestCase):
         # Orçamento generoso p/ runner compartilhado, apertado p/ regressão O(n²)
         self.assertLess(time.perf_counter() - inicio, 5.0)
 
-    def test_smoke_readme_marcadores_e_canario(self):
+    def test_smoke_readme_marcadores_sem_bastidor(self):
         with open(os.path.join(RAIZ, "README.md"), encoding="utf-8") as fh:
             readme = fh.read()
         self.assertIn("PORTFOLIO:START", readme)
         self.assertIn("PORTFOLIO:END", readme)
-        self.assertIn("canarytokens.com", readme)  # presença, nunca acessar
+        self.assertNotIn("canarytokens", readme)  # controle interno nunca na vitrine
+        self.assertNotIn("Próximos passos", readme)
+        self.assertNotIn("## Como usar", readme)
 
     def test_compatibilidade_python_minimo(self):
         import sys

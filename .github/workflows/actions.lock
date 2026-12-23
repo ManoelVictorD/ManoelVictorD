@@ -6,7 +6,7 @@
 # commit, owner_id, repo_id, transitivas do action.yml).
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/canary-trava.yml':
+    '.github/workflows/superficie-publica.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
