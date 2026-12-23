@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenera a seção "Portfólio de Inovação Selecionado" do README.md.
+"""Regenera a seção "Portfólio de projetos" do README.md.
 
 Mescla a lista curada (projetos sem repositório público + e-book) com os
 repositórios públicos de ManoelVictorD (via GitHub API) e reescreve a

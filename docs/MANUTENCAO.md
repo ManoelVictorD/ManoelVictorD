@@ -30,3 +30,15 @@ python3 scripts/generate-languages-card.py
 
 Contribuição: veja `CONTRIBUTING.md`. Vereditos por disciplina em
 `docs/ESPECIALISTAS.md`.
+
+## Alimentação automática da seção de projetos
+
+A seção "Portfólio de projetos" do README lista os projetos curados e
+todos os repositórios públicos (exceto este perfil e forks), do mais
+recente para o mais antigo. O workflow diário regenera a seção no
+branch do bot, mas a entrada no `main` é feita pela rotina diária da
+operação (após a publicação do lote do dia): regenerar com
+`scripts/generate-portfolio-section.py`, conferir que nenhum
+repositório público ficou fora da lista e publicar somente neste
+repositório. Sem essa etapa a lista congela, porque o token do
+workflow não mescla no `main` protegido.

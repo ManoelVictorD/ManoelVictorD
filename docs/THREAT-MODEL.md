@@ -3,7 +3,7 @@
 Repositório do perfil do GitHub: o `README.md` é a página pública de
 Manoel Victor Duarte, e dois scripts Python regeneram, todos os dias,
 o card de linguagens (`top-languages.svg`) e a seção "Portfólio de
-Inovação Selecionado" do README, a partir da API pública do GitHub.
+projetos" do README, a partir da API pública do GitHub.
 Não há site, não há backend, não há dado de usuário: o ativo é a
 **veracidade do perfil** — um card com números errados ou uma tabela
 com links trocados é a primeira coisa que um recrutador ou um cliente
@@ -181,7 +181,7 @@ este repo — o que existe cobre o que há para cobrir:
 - **README com poucos marcadores pt-BR — falso positivo da métrica:**
   verificado em 09/12 lendo o README inteiro (19.852 caracteres): o
   conteúdo já é pt-BR do início ao fim (introdução, "Ecossistema",
-  "Portfólio de Inovação Selecionado", "Histórico de Contribuições",
+  "Portfólio de projetos", "Histórico de Contribuições",
   "Conecte-se"); o contador da passada 1 mede só
   os primeiros 4.000 caracteres, dominados por badges e HTML. Nenhuma
   mudança feita — não há o que reforçar sem descaracterizar o perfil.

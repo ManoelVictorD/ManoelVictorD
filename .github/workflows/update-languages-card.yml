@@ -2,7 +2,7 @@ name: Atualizar card de linguagens e portfólio
 
 # Regenera top-languages.svg com a distribuição REAL de código (bytes)
 # dos repositórios públicos, via GitHub API, e a seção "Portfólio de
-# Inovação Selecionado" do README (tabela com os projetos curados +
+# projetos" do README (tabela com os projetos curados +
 # qualquer repositório público novo). Roda todo dia e quando os scripts
 # mudam. Sem serviço de terceiro: tudo vive no próprio repositório.
 #
