@@ -36,6 +36,14 @@ MUTANTES = [
      '.replace("<", "&lt;")',
      "",
      "HTML cru na célula (img onerror etc.)"),
+    ("scripts/verificar_superficie_publica.py",
+     'restante = texto.replace(URL_A49, "", 1)',
+     "restante = texto",
+     "superfície pública sem a permissão estreita da URL A49 exata"),
+    ("scripts/verificar_superficie_publica.py",
+     'if "canarytokens" in restante.lower():',
+     "if False:",
+     "superfície pública aceitando qualquer menção ao domínio do canário"),
 ]
 
 
@@ -55,6 +63,11 @@ def main() -> int:
             for nome in ("scripts", "tests"):
                 shutil.copytree(os.path.join(RAIZ, nome), os.path.join(tmp, nome))
             shutil.copy(os.path.join(RAIZ, "README.md"), tmp)
+            shutil.copy(os.path.join(RAIZ, "THREAT-MODEL.md"), tmp)
+            os.makedirs(os.path.join(tmp, "docs"))
+            for nome in ("THREAT-MODEL.md", "MANUTENCAO.md"):
+                shutil.copy(os.path.join(RAIZ, "docs", nome),
+                            os.path.join(tmp, "docs", nome))
             alvo = os.path.join(tmp, arquivo)
             with open(alvo, encoding="utf-8") as fh:
                 fonte = fh.read()

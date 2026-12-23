@@ -186,5 +186,5 @@ jobs:
           pipx install --python "$(command -v python3)" coverage==7.18.0
           coverage run --source=scripts --omit='scripts/mutation_check.py' -m unittest discover -s tests
           coverage report --fail-under=80
-      - name: Mutação dirigida (5 mutantes nomeados, todos mortos)
+      - name: Mutação dirigida (7 mutantes nomeados, todos mortos)
         run: python3 scripts/mutation_check.py

@@ -1,0 +1,46 @@
+# Trava do canário (baseline A49): falha até a URL https do canary
+# token estar plantada no README e no THREAT-MODEL. Sem ramo de
+# ressalva/menção: texto sobre o canário não é canário plantado
+# (auditoria quíntupla 16/12/2026, passada 4). Nenhum token
+# inventado: a URL só entra depois de criada de verdade em
+# canarytokens.org. A URL nunca é acessada por este workflow:
+# só conferida por leitura dos arquivos. Reconciliada em 23/12/2026
+# com a trava de superfície pública, que permite só a URL A49 exata.
+name: Canário A49 (trava)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  canary-trava:
+    name: URL do canário presente (README + THREAT-MODEL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Conferir canário plantado (sem acessar a URL)
+        run: |
+          fail=0
+          for f in README.md THREAT-MODEL.md; do
+            if grep -qE 'https://[a-z0-9]+\.canarytokens\.com/' "$f"; then
+              echo "OK: $f contém a URL https do canário"
+            else
+              echo "FALHA (A49): $f sem URL https do canário plantada"
+              fail=1
+            fi
+          done
+          exit $fail

@@ -262,4 +262,4 @@ este repo — o que existe cobre o que há para cobrir:
 
 ## Detecção
 
-Controles de detecção são mantidos fora da superfície pública. Identificadores internos não são publicados neste repositório.
+O único controle de detecção publicado é o canário A49 plantado no `README.md` e no `THREAT-MODEL.md` da raiz. Os demais controles de detecção são mantidos fora da superfície pública e nenhum outro identificador interno é publicado neste repositório.

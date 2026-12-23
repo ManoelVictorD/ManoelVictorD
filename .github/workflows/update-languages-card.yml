@@ -163,6 +163,6 @@ jobs:
           # Merge com GITHUB_TOKEN não dispara workflows de push no novo
           # HEAD: dispara os que aceitam workflow_dispatch para o main
           # publicado não ficar sem CI no HEAD.
-          for WF in test.yml superficie-publica.yml secret-scan.yml codeql.yml scorecard.yml lockfile.yml snake.yml; do
+          for WF in test.yml superficie-publica.yml canary-trava.yml secret-scan.yml codeql.yml scorecard.yml lockfile.yml snake.yml; do
             gh workflow run "$WF" --ref main || echo "::warning::não disparou $WF"
           done

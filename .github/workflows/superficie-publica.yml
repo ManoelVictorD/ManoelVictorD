@@ -1,7 +1,13 @@
 # Trava de superfície pública do perfil (2026-12-23).
 # Falha se bastidor operacional ou identificador de controle interno
-# voltar à vitrine ou aos documentos públicos. Nenhuma URL de controle
-# interno é acessada; a verificação é só leitura de arquivo.
+# voltar à vitrine ou aos documentos públicos. Reconciliada em
+# 23/12/2026 com a baseline A49, sem remover nenhum critério: só a
+# URL A49 exata plantada no README e no THREAT-MODEL da raiz é
+# permitida, uma vez em cada arquivo; qualquer outra menção ao
+# domínio do canário e os demais padrões de bastidor continuam
+# reprovando (scripts/verificar_superficie_publica.py, o mesmo
+# código coberto pelos testes). Nenhuma URL de controle interno é
+# acessada; a verificação é só leitura de arquivo.
 name: Trava de superfície pública
 
 on:
@@ -29,15 +35,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Conferir ausência de bastidor na superfície pública
-        run: |
-          falhou=0
-          for arquivo in README.md THREAT-MODEL.md docs/THREAT-MODEL.md; do
-            if grep -Eiq 'canarytokens|Próximos passos|## Como usar' "$arquivo"; then
-              echo "::error::bastidor operacional presente em $arquivo"
-              falhou=1
-            else
-              echo "OK: $arquivo sem bastidor operacional"
-            fi
-          done
-          test -f docs/MANUTENCAO.md || { echo "::error::docs/MANUTENCAO.md ausente"; falhou=1; }
-          exit $falhou
+        run: python3 scripts/verificar_superficie_publica.py

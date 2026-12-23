@@ -27,7 +27,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Secret scan | evidência | Gitleaks + TruffleHog bloqueantes (A1/A42/A51) |
 | Fuzz | evidência | fuzz de parsers/entradas no CI (A46) |
 | Pentest | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Mutação | evidência | scripts/mutation_check.py — 5 mutantes nomeados mortos, job cobertura-mutacao no CI (16/12) |
+| Mutação | evidência | scripts/mutation_check.py — 7 mutantes nomeados mortos, job cobertura-mutacao no CI (16/12, ampliado em 23/12/2026 com os 2 mutantes da reconciliação A49 x superfície pública) |
 | Property-based | evidência | testes com semente fixa em tests/test_elevacao.py (16/12) |
 | Snapshot | N/A | saídas determinísticas cobertas por unidade/contrato |
 | Compatibilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23); evidência genérica removida na auditoria quíntupla 15/12/2026 (A65) |

@@ -26,6 +26,7 @@ def _carregar(nome_arquivo, nome_modulo):
 
 
 card = _carregar("generate-languages-card.py", "generate_languages_card_elev")
+superficie = _carregar("verificar_superficie_publica.py", "verificar_superficie_publica")
 portfolio = _carregar("generate-portfolio-section.py", "generate_portfolio_elev")
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -106,7 +107,10 @@ class TestPerformanceSmokeFrescor(unittest.TestCase):
             readme = fh.read()
         self.assertIn("PORTFOLIO:START", readme)
         self.assertIn("PORTFOLIO:END", readme)
-        self.assertNotIn("canarytokens", readme)  # controle interno nunca na vitrine
+        # Reconciliação A49 x vitrine (23/12/2026): só a URL A49 exata,
+        # uma vez, é permitida; qualquer outra menção reprova.
+        self.assertEqual(readme.count(superficie.URL_A49), 1)
+        self.assertEqual(superficie.violacoes(readme, permitir_url_a49=True), [])
         self.assertNotIn("Próximos passos", readme)
         self.assertNotIn("## Como usar", readme)
 
@@ -192,6 +196,38 @@ class TestIntegracaoMainMockada(unittest.TestCase):
             self.assertEqual(portfolio.main(), 1)
         finally:
             portfolio.fetch_repos = orig_fetch
+
+
+class TestSuperficiePublicaReconciliadaA49(unittest.TestCase):
+    """Os dois lados da reconciliação: URL plantada passa, resto reprova."""
+
+    def test_url_a49_exata_plantada_passa(self):
+        texto = f"Canário de detecção (A49): {superficie.URL_A49}\n"
+        self.assertEqual(superficie.violacoes(texto, permitir_url_a49=True), [])
+
+    def test_outra_mencao_ao_dominio_reprova(self):
+        for texto in (
+            "controle canarytokens interno\n",
+            f"{superficie.URL_A49} e https://outro.canarytokens.com/\n",
+            f"{superficie.URL_A49} {superficie.URL_A49}\n",  # duplicada
+        ):
+            self.assertTrue(superficie.violacoes(texto, permitir_url_a49=True), texto)
+
+    def test_url_a49_fora_da_raiz_reprova(self):
+        texto = f"Canário: {superficie.URL_A49}\n"
+        self.assertTrue(superficie.violacoes(texto, permitir_url_a49=False))
+
+    def test_demais_padroes_de_bastidor_continuam_reprovando(self):
+        for texto in ("Próximos passos\n", "## Como usar\n"):
+            self.assertTrue(
+                superficie.violacoes(texto + superficie.URL_A49, permitir_url_a49=True), texto
+            )
+
+    def test_superficie_real_do_repo_limpa_e_canario_nos_dois(self):
+        self.assertEqual(superficie.verificar(os.path.abspath(RAIZ)), [])
+        for rel in ("README.md", "THREAT-MODEL.md"):
+            with open(os.path.join(RAIZ, rel), encoding="utf-8") as fh:
+                self.assertEqual(fh.read().count(superficie.URL_A49), 1, rel)
 
 
 if __name__ == "__main__":

@@ -334,3 +334,12 @@
 ---
 
 <p align="center"><sub>Documentação de manutenção: <a href="docs/MANUTENCAO.md">docs/MANUTENCAO.md</a> · Segurança: <a href="SECURITY.md">SECURITY.md</a></sub></p>
+
+---
+
+### Segurança
+
+Canário de detecção (A49), plantado em 23/12/2026: https://11qlyozmcwndgwz03i2b98mka.canarytokens.com/
+Tripwire de detecção: se alguém acessar esse endereço, o alerta chega ao
+e-mail do mantenedor. Nunca acessado por nós. A trava `canary-trava`
+confere a presença do canário aqui e no `THREAT-MODEL.md` sem acessar a URL.
