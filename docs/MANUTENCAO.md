@@ -35,10 +35,23 @@ Contribuição: veja `CONTRIBUTING.md`. Vereditos por disciplina em
 
 A seção "Portfólio de projetos" do README lista os projetos curados e
 todos os repositórios públicos (exceto este perfil e forks), do mais
-recente para o mais antigo. O workflow diário regenera a seção no
-branch do bot, mas a entrada no `main` é feita pela rotina diária da
-operação (após a publicação do lote do dia): regenerar com
-`scripts/generate-portfolio-section.py`, conferir que nenhum
-repositório público ficou fora da lista e publicar somente neste
-repositório. Sem essa etapa a lista congela, porque o token do
-workflow não mescla no `main` protegido.
+recente para o mais antigo. Todo projeto novo entra sozinho, em duas
+camadas:
+
+1. Workflow diário `update-languages-card.yml` (03:00 BRT): regenera
+   a seção e o card, abre PR do branch do bot, aprova as runs nativas
+   da PR, aguarda os checks obrigatórios e mescla com squash — só se
+   o diff for apenas `README.md` e/ou `top-languages.svg`. A
+   configuração do repo permite ao Actions criar/aprovar PR
+   (`can_approve_pull_request_reviews=true`, padrão `read` mantido);
+   a proteção do `main` e os checks obrigatórios seguem intactos.
+2. Rotina diária da operação (03:40 BRT): confere mecanicamente o
+   título exato e que nenhum repositório público ficou fora da lista
+   (faltando = 0); se algo faltar, regenera com
+   `scripts/generate-portfolio-section.py` e publica somente neste
+   repositório, com dry-run antes.
+
+O repositório `meu-portfolio` tem o mesmo desenho: snapshot
+`data/repos.json` regenerado todo dia por workflow próprio, com PR,
+checks obrigatórios e merge automático; o site exibe todos os
+projetos a partir desse snapshot.

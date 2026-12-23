@@ -16,22 +16,18 @@ name: Atualizar card de linguagens e portfólio
 # obrigatórios estão verdes e alguém com bypass (ou um PAT) mescla.
 # Sem mudança no card nem no README, nenhuma PR é aberta.
 #
-# LIMITES VERIFICADOS AO VIVO EM 09/12 (runs 48289310283,
-# 48292964399, 48294474363, 48296367414 — não reintroduzir):
-# - Disparar os checks via workflow_dispatch NÃO serve para a PR: os
-#   check runs caem no commit, mas NÃO entram no statusCheckRollup da
-#   PR, então `gh pr checks` vê "no checks reported" e os checks
-#   obrigatórios continuam ausentes (merge BLOCKED). Além disso o
-#   Scorecard recusa dispatch fora do main ("Only the default branch
-#   main is supported") e cria um check duplicado com falha.
-# - As runs nativas de pull_request na PR do bot ficam como
-#   action_required (o GitHub exige aprovação para runs de PR criada
-#   pelo GITHUB_TOKEN) — os checks reais só rodam após aprovação.
-# Por isso este workflow NÃO dispara checks nem falha quando o merge
-# não é possível: ele atualiza a PR e o merge fica para revisão
-# manual (um clique, com bypass) ou para um PAT do Manoel (ver
-# docs/THREAT-MODEL.md). A automação completa (merge sem intervenção)
-# exige um PAT fine-grained do Manoel como secret do repositório.
+# AUTOMAÇÃO COMPLETA (2026-12-23, ordem do Manoel: todo projeto novo
+# entra sozinho na lista): o mesmo padrão provado no meu-portfolio.
+# A configuração do repo permite ao Actions criar/aprovar PR
+# (can_approve_pull_request_reviews=true, padrão read mantido); este
+# job aprova as runs nativas de pull_request da PR do bot (que nascem
+# action_required), aguarda os checks obrigatórios e mescla com
+# squash. Guardas: só mescla se o diff da PR for apenas README.md
+# e/ou top-languages.svg; qualquer outro arquivo reprova a run.
+# Disparar checks via workflow_dispatch NÃO serve para a PR (não
+# entram no rollup) — por isso a aprovação é das runs nativas.
+# Sem mudança no card nem no README, nenhuma PR é aberta. A rotina
+# diária da operação confere depois que nenhum repo ficou fora.
 on:
   schedule:
     - cron: '0 6 * * *' # todo dia 06:00 UTC (03:00 BRT)
@@ -50,21 +46,21 @@ permissions: {}
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     # Uma execução por vez: duas execuções simultâneas disputariam o
     # mesmo branch do bot e a mesma PR.
     concurrency:
       group: update-languages-card
       cancel-in-progress: false
-    # Permissão mínima, no nível do job (2026-12-06, revisto 2026-12-09):
-    # contents: write para commitar no branch do bot + pull-requests:
-    # write para abrir e mesclar a PR. O actions: write (que existiu
-    # para disparar os checks via workflow_dispatch) foi removido em
-    # 09/12: o dispatch não serve para a PR (ver cabeçalho) e o job
-    # não precisa dessa permissão. Nada além disso.
+    # Permissão mínima, no nível do job: contents: write para commitar
+    # no branch do bot, pull-requests: write para abrir e mesclar a PR
+    # e actions: write para aprovar as runs nativas da PR do bot
+    # (action_required) e disparar os workflows do main após o merge
+    # (merge com GITHUB_TOKEN não dispara workflows de push).
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     steps:
       # SEM persist-credentials: false de propósito (exceção
       # documentada no THREAT-MODEL): o job termina com `git push`
@@ -115,13 +111,9 @@ jobs:
             echo "PR #$EXISTING já aberta; atualizada com o novo commit."
             echo "number=$EXISTING" >> "$GITHUB_OUTPUT"
           else
-            # Elevação 16/12: a configuração do repo pode proibir o
-            # Actions de criar PRs ("GitHub Actions is not permitted to
-            # create or approve pull requests" — provado em run
-            # 49789135118). Isso é decisão de segurança do dono, não
-            # falha do gerador: o branch do bot já está atualizado e
-            # pronto para PR manual; avisar alto, sem run vermelha
-            # diária por bloqueio conhecido e documentado.
+            # Desde 23/12/2026 o repo permite ao Actions criar PR;
+            # falha aqui é falha de verdade e reprova a run (nada de
+            # lista congelada em silêncio).
             if URL=$(gh pr create --base main --head "$BRANCH" \
               --title "Atualiza card de linguagens e portfólio (automático)" \
               --body "Regeneração automática do card de linguagens (top-languages.svg) e da seção Portfólio do README a partir da API pública do GitHub. Mesclada automaticamente após os status checks obrigatórios do main." 2>/tmp/pr-create.err); then
@@ -130,35 +122,47 @@ jobs:
               echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
             else
               cat /tmp/pr-create.err
-              echo "::warning::Actions sem permissão de criar PR neste repo; card/README atualizados no branch $BRANCH, aguardando PR manual ou PAT (ver docs/THREAT-MODEL.md)."
-              echo "number=" >> "$GITHUB_OUTPUT"
+              echo "::error::Falha ao criar a PR automática do portfólio."
+              exit 1
             fi
           fi
-      - name: Tentar mesclar PR (ou deixar pronta para revisão)
+      - name: Aprovar checks, aguardar e mesclar PR
         if: steps.pr.outputs.number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          # O merge só é tentado quando o GitHub considera a PR
-          # mesclável (mergeStateStatus CLEAN): checks obrigatórios
-          # verdes no rollup da PR. Como os checks da PR do bot
-          # dependem de aprovação (ver cabeçalho), o estado normal é
-          # BLOCKED — nesse caso o workflow NÃO falha: a PR fica
-          # aberta e pronta, e o merge é feito manualmente (um clique,
-          # com bypass) ou por um PAT. Falhar aqui só geraria uma run
-          # vermelha todo dia por um bloqueio conhecido e documentado.
-          STATE=$(gh api graphql -f query='
-            query($n: Int!) {
-              repository(owner: "ManoelVictorD", name: "ManoelVictorD") {
-                pullRequest(number: $n) { mergeStateStatus }
-              }
-            }' -F n="$PR_NUMBER" --jq '.data.repository.pullRequest.mergeStateStatus')
-          echo "mergeStateStatus da PR #$PR_NUMBER: $STATE"
-          if [ "$STATE" = "CLEAN" ]; then
-            gh pr merge "$PR_NUMBER" --squash --delete-branch
-            echo "PR #$PR_NUMBER mesclada com squash."
-          else
-            echo "PR #$PR_NUMBER não mesclável agora ($STATE): o card e o README estão prontos na PR; o merge aguarda revisão manual ou um PAT do Manoel (ver docs/THREAT-MODEL.md)."
-          fi
+          BRANCH="bot/update-languages-card"
+          # Guarda de diff: só o conteúdo gerado pode entrar sozinho.
+          ARQUIVOS=$(gh pr diff "$PR_NUMBER" --name-only)
+          echo "arquivos da PR #$PR_NUMBER: $ARQUIVOS"
+          for f in $ARQUIVOS; do
+            case "$f" in
+              README.md|top-languages.svg) ;;
+              *) echo "::error::diff inesperado na PR #$PR_NUMBER: $f"; exit 1 ;;
+            esac
+          done
+          HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')
+          for tentativa in $(seq 1 30); do
+            RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$BRANCH&event=pull_request&per_page=50" \
+              | jq -r --arg sha "$HEAD_SHA" '.workflow_runs[] | select(.conclusion == "action_required" and .head_sha == $sha) | .id')
+            for RUN_ID in $RUNS; do
+              echo "aprovando run $RUN_ID da PR #$PR_NUMBER"
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/approve" >/dev/null || true
+            done
+            SAIDA=$(gh pr checks "$PR_NUMBER" 2>&1 || true)
+            case "$SAIDA" in
+              *"no checks reported"*) sleep 20 ;;
+              *) break ;;
+            esac
+          done
+          timeout 4200 gh pr checks "$PR_NUMBER" --watch --interval 30
+          gh pr merge "$PR_NUMBER" --squash --delete-branch
+          echo "PR #$PR_NUMBER mesclada com squash; lista de projetos atualizada no main."
+          # Merge com GITHUB_TOKEN não dispara workflows de push no novo
+          # HEAD: dispara os que aceitam workflow_dispatch para o main
+          # publicado não ficar sem CI no HEAD.
+          for WF in test.yml superficie-publica.yml secret-scan.yml codeql.yml scorecard.yml lockfile.yml snake.yml; do
+            gh workflow run "$WF" --ref main || echo "::warning::não disparou $WF"
+          done
