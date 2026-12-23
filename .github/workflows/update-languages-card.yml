@@ -143,22 +143,36 @@ jobs:
               *) echo "::error::diff inesperado na PR #$PR_NUMBER: $f"; exit 1 ;;
             esac
           done
-          HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')
-          for tentativa in $(seq 1 30); do
-            RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$BRANCH&event=pull_request&per_page=50" \
-              | jq -r --arg sha "$HEAD_SHA" '.workflow_runs[] | select(.conclusion == "action_required" and .head_sha == $sha) | .id')
-            for RUN_ID in $RUNS; do
-              echo "aprovando run $RUN_ID da PR #$PR_NUMBER"
-              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/approve" >/dev/null || true
+          # Loop de merge: se o main avançar durante a espera (PR
+          # "behind" na proteção strict), atualiza o branch da PR e
+          # aguarda os checks de novo, até 3 tentativas.
+          for tentativa_merge in 1 2 3; do
+            HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')
+            for tentativa in $(seq 1 30); do
+              RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$BRANCH&event=pull_request&per_page=50" \
+                | jq -r --arg sha "$HEAD_SHA" '.workflow_runs[] | select(.conclusion == "action_required" and .head_sha == $sha) | .id')
+              for RUN_ID in $RUNS; do
+                echo "aprovando run $RUN_ID da PR #$PR_NUMBER"
+                gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/approve" >/dev/null || true
+              done
+              SAIDA=$(gh pr checks "$PR_NUMBER" 2>&1 || true)
+              case "$SAIDA" in
+                *"no checks reported"*) sleep 20 ;;
+                *) break ;;
+              esac
             done
-            SAIDA=$(gh pr checks "$PR_NUMBER" 2>&1 || true)
-            case "$SAIDA" in
-              *"no checks reported"*) sleep 20 ;;
-              *) break ;;
-            esac
+            timeout 4200 gh pr checks "$PR_NUMBER" --watch --interval 30
+            if gh pr merge "$PR_NUMBER" --squash --delete-branch; then
+              break
+            fi
+            echo "merge recusado (tentativa $tentativa_merge); atualizando branch da PR"
+            gh pr update-branch "$PR_NUMBER" || true
+            sleep 20
+            if [ "$tentativa_merge" = "3" ]; then
+              echo "::error::PR #$PR_NUMBER não mesclou após 3 tentativas."
+              exit 1
+            fi
           done
-          timeout 4200 gh pr checks "$PR_NUMBER" --watch --interval 30
-          gh pr merge "$PR_NUMBER" --squash --delete-branch
           echo "PR #$PR_NUMBER mesclada com squash; lista de projetos atualizada no main."
           # Merge com GITHUB_TOKEN não dispara workflows de push no novo
           # HEAD: dispara os que aceitam workflow_dispatch para o main
