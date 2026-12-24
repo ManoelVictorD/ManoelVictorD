@@ -37,3 +37,22 @@ mesma passada e estão registradas abaixo.
 | ESP-19 Release/supply chain | PASSA | actions fixadas por SHA com `actions.lock` verificado no CI, SBOM CycloneDX gerada e validada no workflow `test.yml`, dependency review em PR, Scorecard e `docs/ROLLBACK.md` |
 | ESP-20 Observabilidade/incidente | PASSA | `docs/SLO.md` e `docs/INCIDENT-RESPONSE.md`; os geradores falham alto sem escrever arquivo quando a API falha, então o card e a seção antigos permanecem e o workflow acusa o erro |
 | ESP-21 Dados/ML/IA | N/A, superfície inexistente: sem modelo, sem LLM e sem dado de treino em runtime, os scripts são determinísticos sobre a API pública do GitHub | nenhum card de modelo se aplica |
+
+## Vereditos ESP-08 a ESP-14 (2026-12-24)
+
+Passada de especialistas de 24/12/2026 sobre a superfície real já
+descrita acima. A matriz de testes tinha dez camadas em aberto desde
+a auditoria quíntupla de 14/12/2026, com dono e prazo vencido; todas
+fecharam nesta passada com teste executável no CI, em
+`tests/test_camadas_esp14.py`, sem apagar camada sem prova e sem
+inventar superfície de servidor que este repositório não tem.
+
+| Departamento | Veredito | Evidência neste repo |
+|---|---|---|
+| ESP-08 Desktop | N/A, superfície inexistente: sem aplicativo desktop, instalador ou interface nativa; a entrega é o README renderizado pelo GitHub e os geradores em lote | nenhum binário ou pacote desktop se aplica |
+| ESP-09 IoT/embarcados | N/A, superfície inexistente: sem firmware, hardware, sensor ou protocolo de dispositivo | nenhuma camada de hardware se aplica |
+| ESP-10 Cloud/DevOps/SRE | PASSA | workflows com actions fixadas por SHA e `actions.lock` verificado, permissão vazia no topo com leitura mínima por job, timeout em todo job, concorrência que cancela rodada antiga e geradores que falham sem escrever arquivo parcial; `docs/SLO.md`, `docs/ROLLBACK.md` e `docs/INCIDENT-RESPONSE.md`; caos e observabilidade provados em `tests/test_camadas_esp14.py` |
+| ESP-11 Segurança ofensiva | PASSA | bateria adversarial executável em `tests/test_camadas_esp14.py`: variantes de SSRF recusadas antes de qualquer requisição, links perigosos nunca clicáveis, injeção de Markdown e HTML neutralizada, SVG sem elemento script nem atributo de evento; somam-se o fuzz de entradas e a varredura de segredos bloqueantes no CI |
+| ESP-12 Segurança defensiva/AppSec | PASSA | CodeQL e Semgrep como SAST no CI, SCA com Dependabot e SBOM, Gitleaks e TruffleHog bloqueantes, token só para a API oficial com redirect que não vaza autorização para outro host, escape de toda entrada vinda da API antes de interpolar em SVG e Markdown |
+| ESP-13 Privacidade/LGPD/governança de IA Aplicada | PASSA | `PRIVACY.md` e `docs/THREAT-MODEL.md` com minimização: os geradores leem apenas dados públicos de repositórios via API, não coletam dado pessoal de visitante e não executam modelo; sem dado persistente de usuário, backup e restauração são N/A justificado na matriz |
+| ESP-14 QA em todas as camadas | PASSA | `docs/MATRIZ-TESTES.md` sem nenhum GAP aberto em 24/12/2026: carga, estresse, soak, spike, pentest, compatibilidade, migração e dados, caos e resiliência, observabilidade e i18n fechados com 19 testes executáveis novos sobre os geradores, suíte completa rodando a cada push e PR no CI |
