@@ -161,7 +161,43 @@ jobs:
                 *) break ;;
               esac
             done
-            timeout 4200 gh pr checks "$PR_NUMBER" --watch --interval 30
+            # Espera ativa (2026-12-26): o --watch cego estourou o
+            # timeout de 4200s quando o Scorecard da PR falhou ao
+            # baixar a imagem do ghcr.io (falha transitória de rede) e
+            # a PR ficou aberta sem merge. Agora: poll dos checks; se
+            # algum falhar e nada estiver pendente, rerun dos jobs
+            # falhos da run (até 2 vezes por tentativa de merge) e
+            # continua esperando; teto total de 4200s por tentativa.
+            RERUNS=0
+            INICIO=$(date +%s)
+            while true; do
+              CHECKS=$(gh pr checks "$PR_NUMBER" --json name,bucket 2>/dev/null || echo '[]')
+              PENDENTES=$(echo "$CHECKS" | jq '[.[] | select(.bucket == "pending")] | length')
+              FALHAS=$(echo "$CHECKS" | jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length')
+              echo "checks da PR #$PR_NUMBER: pendentes=$PENDENTES falhas=$FALHAS reruns=$RERUNS"
+              if [ "$PENDENTES" = "0" ] && [ "$FALHAS" = "0" ] && [ "$CHECKS" != "[]" ]; then
+                break
+              fi
+              if [ "$PENDENTES" = "0" ] && [ "$FALHAS" != "0" ]; then
+                if [ "$RERUNS" -ge 2 ]; then
+                  echo "::error::checks da PR #$PR_NUMBER falhando após $RERUNS reruns."
+                  exit 1
+                fi
+                RERUNS=$((RERUNS + 1))
+                FALHADAS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$BRANCH&event=pull_request&per_page=50" \
+                  | jq -r --arg sha "$HEAD_SHA" '.workflow_runs[] | select(.conclusion == "failure" and .head_sha == $sha) | .id')
+                for RUN_ID in $FALHADAS; do
+                  echo "rerun dos jobs falhos da run $RUN_ID (tentativa $RERUNS)"
+                  gh run rerun "$RUN_ID" --failed || true
+                done
+                sleep 30
+              fi
+              if [ $(( $(date +%s) - INICIO )) -gt 4200 ]; then
+                echo "::error::checks da PR #$PR_NUMBER não fecharam em 4200s."
+                exit 1
+              fi
+              sleep 30
+            done
             if gh pr merge "$PR_NUMBER" --squash --delete-branch; then
               break
             fi
