@@ -337,6 +337,25 @@
 
 ---
 
+### Scripts geradores deste perfil
+
+Os dois cartões vivos deste README saem de scripts em Python só com a
+biblioteca padrão, sem instalar dependência. Da raiz do repositório:
+
+```bash
+python scripts/generate-languages-card.py
+python scripts/generate-portfolio-section.py
+```
+
+O primeiro regenera `top-languages.svg` com a distribuição real de
+código dos repositórios públicos. O segundo regenera a seção
+Portfólio de projetos entre os marcadores `PORTFOLIO:START` e
+`PORTFOLIO:END` deste README e aceita o caminho de outro README como
+argumento opcional. Os dois leem a API do GitHub, usam `GITHUB_TOKEN`
+do ambiente quando presente e, se a API falhar, saem com erro sem
+escrever arquivo nenhum, preservando a versão anterior. O workflow
+`update-languages-card.yml` roda os dois comandos todo dia.
+
 ### Segurança
 
 Canário de detecção (A49), plantado em 23/12/2026: https://11qlyozmcwndgwz03i2b98mka.canarytokens.com/
