@@ -57,3 +57,27 @@ inventar superfície de servidor que este repositório não tem.
 | ESP-13 Privacidade/LGPD/governança de IA Aplicada | PASSA | `PRIVACY.md` e `docs/THREAT-MODEL.md` com minimização: os geradores leem apenas dados públicos de repositórios via API, não coletam dado pessoal de visitante e não executam modelo; sem dado persistente de usuário, backup e restauração são N/A justificado na matriz |
 | ESP-14 QA em todas as camadas | PASSA | `docs/MATRIZ-TESTES.md` sem nenhum GAP aberto em 24/12/2026: carga, estresse, soak, spike, pentest, compatibilidade, migração e dados, caos e resiliência, observabilidade e i18n fechados com 19 testes executáveis novos sobre os geradores, suíte completa rodando a cada push e PR no CI |
 - Correção da varredura semanal de 28/12/2026 (frente B): exemplo executável dos scripts geradores do perfil adicionado ao README, com comandos conferidos nos arquivos e no workflow; detector de sinais de padrão de IA rerodado onde aplicável, design e conteúdo aprovado preservados.
+
+## ESP-08 a ESP-14 em 2027-01-02, perfil ManoelVictorD
+
+Base conferida antes da edicao: d3b53f1fc2e94aa65b4acda5874fabf090a7820f. Este repo
+e a vitrine do perfil; a passada conferiu o que a vitrine expoe e o
+que os scripts dela decidem.
+
+- ESP-08: N/A nomeado. Nao ha aplicativo desktop nem download
+  iniciado por pagina neste repo.
+- ESP-09: N/A nomeado. Nenhum dispositivo e entregue ou gerenciado
+  a partir do perfil.
+- ESP-10: N/A nomeado. Sem servico proprio nem pagina publicada por
+  este repo; quem serve o README e o GitHub, e degradacao da
+  plataforma nao e desenhada aqui.
+- ESP-11: N/A nomeado. Nenhuma conta ou sessao e emitida pelos
+  scripts do perfil.
+- ESP-12: PASSA. Scripts em Python da biblioteca padrao, sem pacote
+  de terceiro em execucao; actions do CI presas no actions.lock e
+  dependabot ativo para o que existe de dependencia.
+- ESP-13: N/A nomeado. O conteudo e do proprio titular do perfil,
+  publicado por ele; nao ha tratamento de dado pessoal de terceiro.
+- ESP-14: PASSA. tests/test_esp08_14_2027_01_02.py executa violacoes
+  com texto limpo, mencao proibida e a URL permitida com a chave
+  ligada e desligada, inventario no docstring.
